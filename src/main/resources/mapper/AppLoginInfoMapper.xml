@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chinaunicom.ams.mapper.AppLoginInfoMapper">
+    <resultMap id="BaseResultMap" type="com.chinaunicom.ams.entity.AppLoginInfo">
+        <!--
+          WARNING - @mbg.generated
+        -->
+        <id column="ID" jdbcType="DECIMAL" property="id"/>
+        <result column="USER_ID" jdbcType="DECIMAL" property="userId"/>
+        <result column="MOBILE_OS" jdbcType="DECIMAL" property="mobileOs"/>
+        <result column="DEVICE_NO" jdbcType="OTHER" property="deviceNo"/>
+        <result column="MSG_ID" jdbcType="OTHER" property="msgId"/>
+        <result column="APP_TOKEN" jdbcType="OTHER" property="appToken"/>
+        <result column="IMAGE_URL" jdbcType="OTHER" property="imageUrl"/>
+        <result column="LAST_LOGIN_DATE" jdbcType="TIMESTAMP" property="lastLoginDate"/>
+        <result column="CAPTCHA" jdbcType="OTHER" property="CAPTCHA"/>
+        <result column="EXPIRE_TIME" jdbcType="TIMESTAMP" property="expireTime"/>
+    </resultMap>
+
+    <update id="updateDeviceNoByUserId">
+        update TB_USER_APP_LOGIN_INFO set device_no = #{user.deviceNo} where user_id = #{user.userId}
+    </update>
+
+    <update id="updateMsgIDByUserId">
+        update TB_USER_APP_LOGIN_INFO set msg_id = #{user.msgId} where user_id = #{user.userId}
+    </update>
+
+    <select id="selectCountByUserId" parameterType="long" resultType="long">
+        select count(id) from TB_USER_APP_LOGIN_INFO where user_id = #{userId}
+    </select>
+
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        select distinct * from TB_USER_APP_LOGIN_INFO where user_id = #{userId}
+    </select>
+    <select id="selectByLoginNo" resultMap="BaseResultMap">
+        select distinct * from TB_USER_APP_LOGIN_INFO where user_id = (select id from tb_user_info where login_no =
+        #{loginNo} AND STATUS = 1 )
+    </select>
+    <select id="selectImageByUserId" parameterType="long" resultType="string">
+        select IMAGE_URL from TB_USER_APP_LOGIN_INFO where user_id = #{userId}
+    </select>
+    <select id="checkCAPTCHA" resultType="int">
+        select count(*) from TB_USER_APP_LOGIN_INFO where user_id = (select id from tb_user_info where login_no =
+        #{loginNo}) and CAPTCHA = upper(#{captcha}) and EXPIRE_TIME <![CDATA[ >= ]]> NOW()
+    </select>
+    <update id="updateCaptchaByLoginNo">
+        update TB_USER_APP_LOGIN_INFO set CAPTCHA = #{captcha},EXPIRE_TIME = DATE_FORMAT(ADDDATE(NOW(), INTERVAL #{minStep} MINUTE),'%Y-%m-%d %H:%i:%s')
+        where user_id = (select id from tb_user_info where login_no =
+        #{loginNo})
+    </update>
+    <update id="updateTokenByUserId" parameterType="long">
+        update TB_USER_APP_LOGIN_INFO set APP_TOKEN = '' where USER_ID= #{userId}
+    </update>
+</mapper>

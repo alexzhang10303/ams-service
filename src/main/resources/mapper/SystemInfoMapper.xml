@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chinaunicom.ams.mapper.SystemInfoMapper">
+  <resultMap id="BaseResultMap" type="com.chinaunicom.ams.entity.SystemInfo">
+    <!--
+      WARNING - @mbg.generated
+    -->
+    <id column="ID" jdbcType="DECIMAL" property="id" />
+    <result column="RADIUS" jdbcType="DECIMAL" property="radius" />
+    <result column="DUTY_LEAD_TIME_MINUTE" jdbcType="DECIMAL" property="dutyLeadTimeMinute" />
+    <result column="effective_radius" jdbcType="DECIMAL" property="effectiveRadius" />
+    <result column="UPLOAD_STEP_MINUTE" jdbcType="DECIMAL" property="uploadStepMinute" />
+    <result column="NEED_LIVING" jdbcType="DECIMAL" property="needLiving" />
+  </resultMap>
+</mapper>

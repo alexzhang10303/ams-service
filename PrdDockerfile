@@ -1,0 +1,10 @@
+FROM openjdk:8-jdk-alpine
+ARG JAR_FILE=./target/ams-service-0.0.1-SNAPSHOT.jar
+COPY ${JAR_FILE} /app/ams-service-0.0.1-SNAPSHOT.jar
+EXPOSE 9006
+ENTRYPOINT exec java -Xmx4096M -Xms4096M -Xmn1536M -XX:MaxMetaspaceSize=512M -XX:MetaspaceSize=512M \
+ -XX:+UseConcMarkSweepGC -XX:+UseCMSInitiatingOccupancyOnly -XX:CMSInitiatingOccupancyFraction=70 \
+ -XX:+ExplicitGCInvokesConcurrentAndUnloadsClasses -XX:+CMSClassUnloadingEnabled -XX:+ParallelRefProcEnabled \
+ -XX:+CMSScavengeBeforeRemark -XX:ErrorFile=./logs/jvm/hs_err_pid%p.log -XX:HeapDumpPath=./logs/jvm \
+ -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8 -Dsun.jnu.encoding=UTF-8 -Duser.timezone=Asia/Shanghai \
+ -jar /app/ams-service-0.0.1-SNAPSHOT.jar

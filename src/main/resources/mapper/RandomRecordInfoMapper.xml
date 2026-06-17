@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chinaunicom.ams.mapper.RandomRecordInfoMapper">
+  <resultMap id="BaseResultMap" type="com.chinaunicom.ams.entity.RandomRecordInfo">
+    <!--
+      WARNING - @mbg.generated
+    -->
+    <id column="ID" jdbcType="INTEGER" property="id" />
+    <result column="USER_ID" jdbcType="DECIMAL" property="userId" />
+    <result column="LOCAL_RECORD_ID" jdbcType="DECIMAL" property="localRecordId" />
+    <result column="RECORD_TIME" jdbcType="TIMESTAMP" property="recordTime" />
+    <result column="MINUTE_STEP" jdbcType="DECIMAL" property="minuteStep" />
+    <result column="CREATE_DATE" jdbcType="TIMESTAMP" property="createDate" />
+    <result column="CREATE_USER_ID" jdbcType="DECIMAL" property="createUserId" />
+    <result column="CHECK_TIME" jdbcType="TIMESTAMP" property="checkTime" />
+    <result column="LONGITUDE" jdbcType="DECIMAL" property="longitude" />
+    <result column="LATITUDE" jdbcType="DECIMAL" property="latitude" />
+    <result column="DISTANCE" jdbcType="DECIMAL" property="distance" />
+    <result column="STATUS" jdbcType="DECIMAL" property="status" />
+  </resultMap>
+
+  <resultMap id="CurrentMap" type="com.chinaunicom.ams.model.RandomRecordModel" extends="BaseResultMap">
+    <result column="GROUP_NAME" jdbcType="OTHER" property="groupName"/>
+    <result column="HR_NO" jdbcType="OTHER" property="hrNo"/>
+    <result column="NAME" jdbcType="OTHER" property="userName"/>
+    <result column="STATION_NAME" jdbcType="OTHER" property="stationName"/>
+    <result column="random_status" jdbcType="OTHER" property="randomStatus"/>
+  </resultMap>
+  <resultMap id="RandomRecordMap" type="com.chinaunicom.ams.model.RandomRecordModel" extends="BaseResultMap">
+    <result column="STATION_LONGITUDE" jdbcType="DECIMAL" property="stationLon" />
+    <result column="STATION_LATITUDE" jdbcType="DECIMAL" property="stationLat" />
+  </resultMap>
+  <select id="selectByCondition" resultMap="RandomRecordMap">
+    select a.*,c.STATION_LATITUDE ,c.STATION_LONGITUDE
+    from tb_random_record_info a
+    left join tb_attendance_record_info b on a.LOCAL_RECORD_ID = b.ID
+    left join vm_team_info c on c.TEAM_ID  = b.TEAM_ID
+    where A.STATUS = 1 AND  A.USER_ID = #{randomRecordInfo.userId} AND a.LOCAL_RECORD_ID = #{randomRecordInfo.localRecordId}
+    order by a.id DESC limit 1
+  </select>
+
+  <update id="updateRandomStatus" >
+    update tb_random_record_info set CHECK_TIME = #{randomRecordInfo.checkTime} , LONGITUDE = #{randomRecordInfo.longitude}
+    , LATITUDE = #{randomRecordInfo.latitude} ,DISTANCE = #{randomRecordInfo.distance}, STATUS = #{randomRecordInfo.status}
+    where STATUS = 1 and id = #{randomRecordInfo.id}
+  </update>
+
+  <select id="randomStatistics" resultMap="CurrentMap">
+    select v.GROUP_NAME,u.HR_NO,u.name,r.CHECK_TIME,r.RECORD_TIME,v.STATION_NAME,
+    (CASE WHEN r.STATUS = 1 THEN '未打卡' WHEN r.STATUS = 2 THEN '正常' WHEN r.STATUS = 3 THEN '超时' WHEN r.STATUS = 4 THEN '超距' ELSE '' END) AS random_status
+    from tb_random_record_info r left join tb_user_info u
+    on r.USER_ID = u.ID
+    left join tb_attendance_record_info a on r.LOCAL_RECORD_ID = a.ID
+    left join vm_team_info v on a.TEAM_ID = v.TEAM_ID
+    where V.GROUP_ID IN (
+    SELECT ID FROM TB_GROUP_INFO where ID = #{groupId}
+    UNION
+    SELECT ID FROM TB_GROUP_INFO where ID in (
+    select id from (
+    select t1.id,t1.UPPER_GROUP_ID,t2.*,
+    if(find_in_set(UPPER_GROUP_ID, @pids) > 0, @pids := concat(@pids, ',', id), 0) as ischild
+    from (
+    select id ,UPPER_GROUP_ID from tb_group_info t where 1=1 order by UPPER_GROUP_ID, id
+    ) t1,
+    (select @pids := #{groupId}) t2
+    ) t3 where ischild != 0
+    )
+    )
+    <if test="random.startDate != null and random.startDate != '' and random.endDate != null and random.endDate != ''">
+      AND (a.TEAM_DATE BETWEEN STR_TO_DATE(#{random.startDate},'%Y-%m-%d') AND
+      STR_TO_DATE(#{random.endDate},'%Y-%m-%d') )
+    </if>
+    <if test="random.groupId != null">
+      and V.GROUP_ID = #{random.groupId}
+    </if>
+    <if test="random.userName != null and random.userName != ''">
+      and u.NAME like concat('%',#{random.userName},'%')
+    </if>
+  </select>
+
+
+</mapper>

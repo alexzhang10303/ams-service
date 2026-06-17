@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chinaunicom.ams.mapper.GroupInfoMapper">
+    <resultMap id="BaseResultMap" type="com.chinaunicom.ams.entity.GroupInfo">
+        <!--
+          WARNING - @mbg.generated
+        -->
+        <id column="ID" jdbcType="DECIMAL" property="id"/>
+        <result column="GROUP_NAME" jdbcType="OTHER" property="groupName"/>
+        <result column="GROUP_CODE" jdbcType="OTHER" property="groupCode"/>
+        <result column="GROUP_LEVEL" jdbcType="OTHER" property="groupLevel"/>
+        <result column="UPPER_GROUP_ID" jdbcType="DECIMAL" property="upperGroupId"/>
+        <result column="IS_NEED_EXAMINE" jdbcType="DECIMAL" property="isNeedExamine"/>
+        <result column="EXAMINE_USER_ID" jdbcType="DECIMAL" property="examineUserId"/>
+        <result column="CREATE_DATE" jdbcType="TIMESTAMP" property="createDate"/>
+        <result column="CREATE_USER_ID" jdbcType="DECIMAL" property="createUserId"/>
+    </resultMap>
+
+    <resultMap id="PageMap" type="com.chinaunicom.ams.model.GroupInfoModel" extends="BaseResultMap">
+        <result column="ROW_NUM" jdbcType="DECIMAL" property="rowNum"/>
+        <result column="UPPER_GROUP_NAME" jdbcType="OTHER" property="upperGroupName"/>
+        <result column="EXAMINE_USER_NAME" jdbcType="OTHER" property="examineUserName"/>
+    </resultMap>
+
+    <select id="listGroupInfo" resultMap="PageMap">
+        select @rownum:=@rownum+1 AS ROW_NUM,DT.*
+        FROM (SELECT @rownum:=( case when #{group.page} > 1 then #{group.page}-1 else 0 end) * (case when #{group.pageSize}>0 then #{group.pageSize} else 0 end)) r,
+        (SELECT A.ID, A.GROUP_NAME, A.GROUP_LEVEL,A.GROUP_CODE,
+        A.UPPER_GROUP_ID, b.GROUP_NAME as UPPER_GROUP_NAME,A.IS_NEED_EXAMINE, A.EXAMINE_USER_ID,u.NAME EXAMINE_USER_NAME,A.CREATE_DATE, A.CREATE_USER_ID
+        FROM TB_GROUP_INFO a left join TB_GROUP_INFO b on a.UPPER_GROUP_ID = b.ID
+        left join tb_user_info u on a.EXAMINE_USER_ID = u.ID
+        left join tb_group_level d on a.GROUP_LEVEL = d.`LEVEL`
+        WHERE 1 = 1
+        <if test="group.groupName != null and group.groupName != ''">
+            and a.GROUP_NAME LIKE concat ('%',#{group.groupName} ,'%')
+        </if>
+        <if test="group.groupLevel != null and group.groupLevel != ''">
+            and a.GROUP_LEVEL = #{group.groupLevel}
+        </if>
+        <if test="group.groupCode != null and group.groupCode != ''">
+            and a.GROUP_CODE = #{group.groupCode}
+        </if>
+        ORDER BY D.ID,A.GROUP_CODE,A.ID) DT
+    </select>
+
+    <select id="queryGroupInfoByGroupId" parameterType="long" resultMap="BaseResultMap">
+        SELECT A.ID, A.GROUP_NAME, A.GROUP_LEVEL,A.GROUP_CODE,
+        A.UPPER_GROUP_ID, A.IS_NEED_EXAMINE, A.EXAMINE_USER_ID,A.CREATE_DATE, A.CREATE_USER_ID
+        FROM TB_GROUP_INFO a
+        WHERE a.ID = #{groupId}
+    </select>
+
+
+    <select id="selectUpperGroupInfoByGroupId" parameterType="long" resultMap="BaseResultMap">
+        select a.* from TB_GROUP_INFO a where a.id =
+        (select A.UPPER_GROUP_ID
+        FROM TB_GROUP_INFO a
+        WHERE a.ID = #{groupId})
+    </select>
+
+    <select id="selectGroupInfoByUpperGroupId" parameterType="long" resultMap="BaseResultMap">
+        SELECT A.ID, A.GROUP_NAME, A.GROUP_LEVEL,A.GROUP_CODE,
+        A.UPPER_GROUP_ID, A.IS_NEED_EXAMINE, A.EXAMINE_USER_ID,A.CREATE_DATE, A.CREATE_USER_ID
+        FROM TB_GROUP_INFO a
+        WHERE a.UPPER_GROUP_ID = #{groupId}
+    </select>
+
+    <select id="selectFirstApprovalUserIdByGroupId" parameterType="long" resultType="long">
+        SELECT EXAMINE_USER_ID
+        FROM TB_GROUP_INFO
+        WHERE IS_NEED_EXAMINE = 1 AND ID = #{groupId}
+    </select>
+
+    <select id="selectSecondApprovalUserIdByGroupId" parameterType="long" resultType="long">
+        SELECT B.EXAMINE_USER_ID
+        FROM TB_GROUP_INFO A
+        LEFT JOIN TB_GROUP_INFO B ON A.UPPER_GROUP_ID = B.ID
+        WHERE B.IS_NEED_EXAMINE = 1 AND A.ID = #{groupId}
+    </select>
+
+    <select id="selectInfo" resultMap="BaseResultMap">
+        SELECT ID,GROUP_NAME FROM TB_GROUP_INFO where ID = #{groupId}
+        UNION
+        SELECT ID,GROUP_NAME FROM TB_GROUP_INFO where ID in (
+        select id from (
+        select t1.id,t1.UPPER_GROUP_ID,t2.*,
+        if(find_in_set(UPPER_GROUP_ID, @pids) > 0, @pids := concat(@pids, ',', id), 0) as ischild
+        from (
+        select id ,UPPER_GROUP_ID from tb_group_info t where 1=1 order by UPPER_GROUP_ID, id
+        ) t1,
+        (select @pids := #{groupId}) t2
+        ) t3 where ischild != 0
+        )
+    </select>
+
+    <select id="selectGroupInfoByName" resultMap="PageMap">
+        SELECT A.ID, A.GROUP_NAME, A.GROUP_LEVEL,A.GROUP_CODE,
+        A.UPPER_GROUP_ID, b.GROUP_NAME as UPPER_GROUP_NAME,A.IS_NEED_EXAMINE, A.EXAMINE_USER_ID,u.NAME EXAMINE_USER_NAME,A.CREATE_DATE, A.CREATE_USER_ID
+        FROM TB_GROUP_INFO a left join TB_GROUP_INFO b on a.UPPER_GROUP_ID = b.ID
+        left join tb_user_info u on a.EXAMINE_USER_ID = u.ID
+        WHERE 1 = 1
+        <if test="group.groupName != null and group.groupName != ''">
+            and a.GROUP_NAME concat ('%',#{group.groupName} ,'%')
+        </if>
+        <if test="group.groupLevel!= null and group.groupLevel != ''">
+            and a.GROUP_LEVEL = #{group.groupLevel}
+        </if>
+    </select>
+</mapper>

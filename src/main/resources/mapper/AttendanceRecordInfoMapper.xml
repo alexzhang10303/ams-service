@@ -1,0 +1,904 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chinaunicom.ams.mapper.AttendanceRecordInfoMapper">
+    <resultMap id="BaseResultMap" type="com.chinaunicom.ams.entity.AttendanceRecordInfo">
+        <!--
+          WARNING - @mbg.generated
+        -->
+        <id column="ID" jdbcType="DECIMAL" property="id"/>
+        <result column="USER_ID" jdbcType="DECIMAL" property="userId"/>
+        <result column="TEAM_ID" jdbcType="DECIMAL" property="teamId"/>
+        <result column="TEAM_DATE" jdbcType="DATE" property="teamDate"/>
+        <result column="HOURS" jdbcType="DECIMAL" property="hours"/>
+        <result column="CREATE_DATE" jdbcType="TIMESTAMP" property="createDate"/>
+        <result column="CREATE_USER_ID" jdbcType="DECIMAL" property="createUserId"/>
+        <result column="ON_DUTY_TIME" jdbcType="TIMESTAMP" property="onDutyTime"/>
+        <result column="ON_DUTY_STATUS" jdbcType="DECIMAL" property="onDutyStatus"/>
+        <result column="ON_DUTY_LONGITUDE" jdbcType="DECIMAL" property="onDutyLongitude"/>
+        <result column="ON_DUTY_LATITUDE" jdbcType="DECIMAL" property="onDutyLatitude"/>
+        <result column="OFF_DUTY_TIME" jdbcType="TIMESTAMP" property="offDutyTime"/>
+        <result column="OFF_DUTY_STATUS" jdbcType="DECIMAL" property="offDutyStatus"/>
+        <result column="OFF_DUTY_LONGITUDE" jdbcType="DECIMAL" property="offDutyLongitude"/>
+        <result column="OFF_DUTY_LATITUDE" jdbcType="DECIMAL" property="offDutyLatitude"/>
+        <result column="STATUS" jdbcType="DECIMAL" property="status"/>
+        <result column="RECORD_TYPE" jdbcType="DECIMAL" property="recordType"/>
+        <result column="TEAM_BATCH_NO" jdbcType="OTHER" property="teamBatchNo"/>
+        <result column="TEAM_CONFIRM_STATUS" jdbcType="DECIMAL" property="teamConfirmStatus"/>
+        <result column="ATTENDANCE_BATCH_NO" jdbcType="OTHER" property="attendanceBatchNo"/>
+        <result column="ATTENDANCE_CONFIRM_STATUS" jdbcType="DECIMAL" property="attendanceConfirmStatus"/>
+    </resultMap>
+
+    <resultMap id="UserAttendanceMap" type="com.chinaunicom.ams.model.AttendanceRecordModel" extends="BaseResultMap">
+        <result column="ROW_NUM" jdbcType="DECIMAL" property="rowNum"/>
+        <result column="START_TIME" jdbcType="TIMESTAMP" property="startTime"/>
+        <result column="END_TIME" jdbcType="TIMESTAMP" property="endTime"/>
+        <result column="CUSTOMER_ID" jdbcType="DECIMAL" property="customerId"/>
+        <result column="CUSTOMER_NAME" jdbcType="OTHER" property="customerName"/>
+        <result column="GROUP_ID" jdbcType="DECIMAL" property="groupId"/>
+        <result column="GROUP_NAME" jdbcType="OTHER" property="groupName"/>
+        <result column="TEAM_DATE_STR" jdbcType="OTHER" property="teamDateStr"/>
+        <result column="TEAM_ID" jdbcType="DECIMAL" property="teamId"/>
+        <result column="TEAM_NAME" jdbcType="OTHER" property="teamName"/>
+        <result column="TEAM_NAME_STR" jdbcType="OTHER" property="teamNameStr"/>
+        <result column="HR_NO" jdbcType="OTHER" property="hrNo"/>
+        <result column="ATTENDANCE_STATUS" jdbcType="OTHER" property="attendanceStatus"/>
+        <result column="STATION_ID" jdbcType="DECIMAL" property="stationId"/>
+        <result column="STATION_NAME" jdbcType="OTHER" property="stationName"/>
+        <result column="USER_NAME" jdbcType="OTHER" property="userName"/>
+        <result column="REAL_HOURS" jdbcType="DECIMAL" property="realHours"/>
+        <result column="RECORD_TYPE_DESC" jdbcType="OTHER" property="recordTypeDesc"/>
+    </resultMap>
+    <resultMap id="AppShiftMap" type="com.chinaunicom.ams.model.AppShiftModel" extends="BaseResultMap">
+        <result column="SHIFT_DATE" jdbcType="DATE" property="teamDate"/>
+        <result column="CUSTOMER_NAME" jdbcType="OTHER" property="customerName"/>
+        <result column="STATION_NAME" jdbcType="OTHER" property="stationName"/>
+        <result column="STATION_LONGITUDE" jdbcType="DECIMAL" property="stationLongitude"/>
+        <result column="STATION_LATITUDE" jdbcType="DECIMAL" property="stationLatitude"/>
+        <result column="SHIFT_NAME" jdbcType="OTHER" property="shiftName"/>
+        <result column="START_TIME" jdbcType="TIME" property="startTime"/>
+        <result column="END_TIME" jdbcType="TIME" property="endTime"/>
+        <result column="RECORD_TYPE" jdbcType="DECIMAL" property="recordType"/>
+        <result column="HOURS" jdbcType="DECIMAL" property="hours"/>
+        <result column="TEAM_CONFIRM_STATUS" jdbcType="DECIMAL" property="teamConfirmStatus"/>
+        <result column="ATTENDANCE_STATUS" jdbcType="DECIMAL" property="status"/>
+        <result column="RECORD_TYPE_DESC" jdbcType="OTHER" property="shiftTypeDesc"/>
+        <result column="CONFIRM_STATUS_DESC" jdbcType="OTHER" property="confirmStatusDesc"/>
+        <result column="ATTENDANCE_STATUS_DESC" jdbcType="OTHER" property="attendanceStatusDesc"/>
+        <result column="ATTENDANCE_CONFIRM_STATUS" jdbcType="DECIMAL" property="attendanceConfirmStatus"/>
+        <result column="ATTENDANCE_CONFIRM_STATUS_DESC" jdbcType="OTHER" property="attendanceConfirmStatusDesc"/>
+        <result column="REPLACE_USER_ID" jdbcType="DECIMAL" property="replaceUserId"/>
+        <result column="REPLACE_USER_NAME" jdbcType="OTHER" property="replaceUserName"/>
+        <result column="USER_NAME" jdbcType="OTHER" property="userName"/>
+        <result column="GROUP_NAME" jdbcType="OTHER" property="groupName"/>
+        <result column="HR_NO" jdbcType="OTHER" property="hrNo"/>
+        <result column="IS_CHECK" jdbcType="OTHER" property="isCheck"/>
+    </resultMap>
+    <resultMap id="AppAttendanceTotalMap" type="com.chinaunicom.ams.model.AppAttendanceModel" extends="BaseResultMap">
+        <result column="TOTAL_HOURS" jdbcType="DECIMAL" property="totalHours"/>
+        <result column="TOTAL_DAYS" jdbcType="DECIMAL" property="totalDays"/>
+        <result column="TOTAL_ERROR" jdbcType="DECIMAL" property="totalError"/>
+    </resultMap>
+
+    <resultMap id="GroupMap" type="com.chinaunicom.ams.model.GroupInfoModel">
+        <result column="GROUP_NAME" jdbcType="OTHER" property="groupName"/>
+    </resultMap>
+
+    <resultMap id="HrLevelMap" type="com.chinaunicom.ams.model.HrLevelModel">
+        <result column="LEVEL" jdbcType="OTHER" property="level"/>
+    </resultMap>
+
+    <resultMap id="CustomerMap" type="com.chinaunicom.ams.model.CustomerModel">
+        <result column="CUSTOMER_ID" jdbcType="DECIMAL" property="id"/>
+        <result column="CUSTOMER_NAME" jdbcType="OTHER" property="customerName"/>
+    </resultMap>
+    <resultMap id="StationMap" type="com.chinaunicom.ams.model.StationInfoModel">
+        <result column="STATION_ID" jdbcType="DECIMAL" property="id"/>
+        <result column="STATION_NAME" jdbcType="OTHER" property="stationName"/>
+    </resultMap>
+    <resultMap id="TeamMap" type="com.chinaunicom.ams.model.TeamInfoModel">
+        <result column="TEAM_ID" jdbcType="DECIMAL" property="id"/>
+        <result column="TEAM_NAME" jdbcType="OTHER" property="teamName"/>
+    </resultMap>
+    <resultMap id="AttendanceReportMap" type="com.chinaunicom.ams.model.ExportAttendanceTeamModel">
+        <result column="USER_NAME" jdbcType="OTHER" property="userName"/>
+        <result column="GROUP_NAME" jdbcType="OTHER" property="groupName"/>
+        <result column="UPPER_GROUP_NAME" jdbcType="OTHER" property="upperGroupName"/>
+        <result column="HR_NO" jdbcType="OTHER" property="hrNo"/>
+        <result column="TEAM_DATE" jdbcType="OTHER" property="month"/>
+        <result column="CUSTOMER_NAME" jdbcType="OTHER" property="customerName"/>
+        <result column="STATION_NAME" jdbcType="OTHER" property="stationName"/>
+        <result column="TEAM_NAME" jdbcType="OTHER" property="teamName"/>
+        <result column="01_TEAM" jdbcType="OTHER" property="check1"/>
+        <result column="02_TEAM" jdbcType="OTHER" property="check2"/>
+        <result column="03_TEAM" jdbcType="OTHER" property="check3"/>
+        <result column="04_TEAM" jdbcType="OTHER" property="check4"/>
+        <result column="05_TEAM" jdbcType="OTHER" property="check5"/>
+        <result column="06_TEAM" jdbcType="OTHER" property="check6"/>
+        <result column="07_TEAM" jdbcType="OTHER" property="check7"/>
+        <result column="08_TEAM" jdbcType="OTHER" property="check8"/>
+        <result column="09_TEAM" jdbcType="OTHER" property="check9"/>
+        <result column="10_TEAM" jdbcType="OTHER" property="check10"/>
+        <result column="11_TEAM" jdbcType="OTHER" property="check11"/>
+        <result column="12_TEAM" jdbcType="OTHER" property="check12"/>
+        <result column="13_TEAM" jdbcType="OTHER" property="check13"/>
+        <result column="14_TEAM" jdbcType="OTHER" property="check14"/>
+        <result column="15_TEAM" jdbcType="OTHER" property="check15"/>
+        <result column="16_TEAM" jdbcType="OTHER" property="check16"/>
+        <result column="17_TEAM" jdbcType="OTHER" property="check17"/>
+        <result column="18_TEAM" jdbcType="OTHER" property="check18"/>
+        <result column="19_TEAM" jdbcType="OTHER" property="check19"/>
+        <result column="20_TEAM" jdbcType="OTHER" property="check20"/>
+        <result column="21_TEAM" jdbcType="OTHER" property="check21"/>
+        <result column="22_TEAM" jdbcType="OTHER" property="check22"/>
+        <result column="23_TEAM" jdbcType="OTHER" property="check23"/>
+        <result column="24_TEAM" jdbcType="OTHER" property="check24"/>
+        <result column="25_TEAM" jdbcType="OTHER" property="check25"/>
+        <result column="26_TEAM" jdbcType="OTHER" property="check26"/>
+        <result column="27_TEAM" jdbcType="OTHER" property="check27"/>
+        <result column="28_TEAM" jdbcType="OTHER" property="check28"/>
+        <result column="29_TEAM" jdbcType="OTHER" property="check29"/>
+        <result column="30_TEAM" jdbcType="OTHER" property="check30"/>
+        <result column="31_TEAM" jdbcType="OTHER" property="check31"/>
+    </resultMap>
+
+    <select id="selectCurrentShiftTimestamp" resultType="com.chinaunicom.ams.common.result.ParamMap">
+        select UNIX_TIMESTAMP(date_format(concat(a.TEAM_DATE,'-',b.START_TIME),'%Y-%c-%d %H:%i:%s')) as START_TIMESTAMP,
+        UNIX_TIMESTAMP(date_format(case when b.END_TIME <![CDATA[ < ]]> b.START_TIME then concat(date_add(a.TEAM_DATE,interval 1 DAY),'-',b.END_TIME) else concat(a.TEAM_DATE ,'-',b.END_TIME) end  ,'%Y-%c-%d %H:%i:%s' )) as END_TIMESTAMP
+        from tb_attendance_record_info A
+        left join tb_team_info B on A.TEAM_ID = B.ID
+        where A.ID = #{shiftId}
+    </select>
+
+
+    <select id="selectTeamInfoByDay" resultMap="UserAttendanceMap">
+        select a.ID ,b.STATION_ID ,b.STATION_NAME ,b.CUSTOMER_ID ,b.CUSTOMER_NAME ,b.TEAM_ID ,b.TEAM_NAME ,a.USER_ID ,a.TEAM_DATE,
+        (CASE WHEN a.RECORD_TYPE = 1 THEN '正常' WHEN a.RECORD_TYPE = 2 THEN '加班' WHEN a.RECORD_TYPE = 3 THEN '调班' ELSE '' END) as RECORD_TYPE_DESC
+        from tb_attendance_record_info a
+        left join vm_team_info b on a.TEAM_ID = b.TEAM_ID
+        where a.USER_ID = #{attendance.userId} and a.TEAM_DATE = STR_TO_DATE(#{attendance.teamDateStr},'%Y-%m-%d')
+    </select>
+
+    <select id="queryByTeamIdAndDate" resultMap="AppShiftMap">
+        select a.ID ,a.USER_ID,b.HR_NO ,b.NAME AS USER_NAME,c.GROUP_NAME
+        from tb_attendance_record_info a
+        left join tb_user_info b on a.USER_ID = b.ID
+        left join tb_group_info c on b.GROUP_ID  = c.ID
+        where a.team_id = #{shift.teamId} and a.team_date = #{shift.teamDate}
+    </select>
+
+    <select id="selectNeedChangeShiftList" resultMap="AppShiftMap" resultType="com.chinaunicom.ams.common.page.IPageInfo">
+        SELECT DISTINCT A.ID,A.TEAM_DATE AS SHIFT_DATE,B.CUSTOMER_NAME,B.STATION_NAME,B.STATION_LONGITUDE
+        ,B.STATION_LATITUDE ,B.IS_CHECK,
+        B.TEAM_NAME AS SHIFT_NAME,B.START_TIME ,B.END_TIME, A.RECORD_TYPE ,A.HOURS ,A.TEAM_CONFIRM_STATUS ,
+        A.ON_DUTY_TIME,A.ON_DUTY_STATUS ,A.OFF_DUTY_TIME,A.OFF_DUTY_STATUS ,A.STATUS AS ATTENDANCE_STATUS,
+        (CASE WHEN A.RECORD_TYPE = 1 THEN '正常' WHEN A.RECORD_TYPE = 2 THEN '加班' WHEN A.RECORD_TYPE = 3 THEN '调班' ELSE ''
+        END) AS RECORD_TYPE_DESC,
+        (CASE WHEN A.TEAM_CONFIRM_STATUS = 1 THEN '未下发' WHEN A.TEAM_CONFIRM_STATUS = 2 THEN '已下发' WHEN
+        A.TEAM_CONFIRM_STATUS = 3 THEN
+        '已确认' ELSE '' END) AS CONFIRM_STATUS_DESC,
+        (CASE WHEN A.ATTENDANCE_CONFIRM_STATUS = 1 THEN '未下发' WHEN A.ATTENDANCE_CONFIRM_STATUS = 2 THEN '已下发' WHEN
+        A.ATTENDANCE_CONFIRM_STATUS = 3 THEN
+        '已确认' ELSE '' END) AS ATTENDANCE_CONFIRM_STATUS_DESC,
+        (CASE WHEN A.STATUS = 1 THEN '正常' WHEN A.STATUS = 2 THEN '异常' WHEN A.STATUS = 3 THEN '请假' ELSE '' END) AS
+        ATTENDANCE_STATUS_DESC
+        FROM TB_ATTENDANCE_RECORD_INFO A
+        LEFT JOIN VM_TEAM_INFO B ON A.TEAM_ID = B.TEAM_ID
+        WHERE 1=1
+        <if test="shift.userId != null">
+            AND A.USER_ID = #{shift.userId}
+        </if>
+        <if test="shift.startDate != null and shift.startDate != '' and shift.endDate != null and shift.endDate != ''">
+            AND (A.TEAM_DATE BETWEEN STR_TO_DATE(#{shift.startDate},'%Y-%m-%d') AND
+            STR_TO_DATE(#{shift.endDate},'%Y-%m-%d') )
+            and (
+            /*开始时间在请假区间内*/
+            ((UNIX_TIMESTAMP(date_format(concat(A.TEAM_DATE,'-',B.START_TIME),'%Y-%c-%d %H:%i:%s'))) between UNIX_TIMESTAMP(#{shift.startDate}) and UNIX_TIMESTAMP(#{shift.endDate}))
+            OR
+            /*结束时间在请假区间内*/
+            ((UNIX_TIMESTAMP(date_format(case when B.END_TIME <![CDATA[ < ]]> B.START_TIME then concat(date_add(A.TEAM_DATE,interval 1 DAY),'-',B.END_TIME) else concat(A.TEAM_DATE ,'-',B.END_TIME) end  ,'%Y-%c-%d %H:%i:%s' ))) between UNIX_TIMESTAMP(#{shift.startDate}) and UNIX_TIMESTAMP(#{shift.endDate}))
+            or
+            /*开始、结束时间都在请假区间外*/
+            (
+            /*开始时间都在请假区间外*/
+            ((UNIX_TIMESTAMP(date_format(concat(A.TEAM_DATE,'-',B.START_TIME),'%Y-%c-%d %H:%i:%s'))) <![CDATA[ < ]]>  UNIX_TIMESTAMP(#{shift.startDate}) )
+            AND
+            /*结束时间都在请假区间外*/
+            ((UNIX_TIMESTAMP(date_format(case when B.END_TIME <![CDATA[ < ]]>  B.START_TIME then concat(date_add(A.TEAM_DATE,interval 1 DAY),'-',B.END_TIME) else concat(A.TEAM_DATE ,'-',B.END_TIME) end  ,'%Y-%c-%d %H:%i:%s' ))) <![CDATA[ > ]]> UNIX_TIMESTAMP(#{shift.endDate}))
+            )
+            )
+        </if>
+        <if test="shift.teamBatchNo != null and shift.teamBatchNo != ''">
+            AND A.TEAM_BATCH_NO = #{shift.teamBatchNo}
+        </if>
+        <if test="shift.teamConfirmStatus != null">
+            AND A.TEAM_CONFIRM_STATUS = #{shift.teamConfirmStatus}
+        </if>
+        <if test="shift.attendanceBatchNo != null and shift.attendanceBatchNo != ''">
+            AND A.ATTENDANCE_BATCH_NO = #{shift.attendanceBatchNo}
+        </if>
+        <if test="shift.attendanceConfirmStatus != null">
+            AND A.ATTENDANCE_CONFIRM_STATUS = #{shift.attendanceConfirmStatus}
+        </if>
+    </select>
+
+    <select id="selectAppShiftInfoByCondition" resultMap="AppShiftMap"
+            resultType="com.chinaunicom.ams.common.page.IPageInfo">
+        SELECT DISTINCT A.ID,A.TEAM_DATE AS SHIFT_DATE,B.CUSTOMER_NAME,B.STATION_NAME,B.STATION_LONGITUDE
+        ,B.STATION_LATITUDE ,B.IS_CHECK,
+        B.TEAM_NAME AS SHIFT_NAME,B.START_TIME ,B.END_TIME, A.RECORD_TYPE ,A.HOURS ,A.TEAM_CONFIRM_STATUS ,
+        A.ON_DUTY_TIME,A.ON_DUTY_STATUS ,A.OFF_DUTY_TIME,A.OFF_DUTY_STATUS ,A.STATUS AS ATTENDANCE_STATUS,
+        (CASE WHEN A.RECORD_TYPE = 1 THEN '正常' WHEN A.RECORD_TYPE = 2 THEN '加班' WHEN A.RECORD_TYPE = 3 THEN '调班' ELSE ''
+        END) AS RECORD_TYPE_DESC,
+        (CASE WHEN A.TEAM_CONFIRM_STATUS = 1 THEN '未下发' WHEN A.TEAM_CONFIRM_STATUS = 2 THEN '已下发' WHEN
+        A.TEAM_CONFIRM_STATUS = 3 THEN
+        '已确认' ELSE '' END) AS CONFIRM_STATUS_DESC,
+        (CASE WHEN A.ATTENDANCE_CONFIRM_STATUS = 1 THEN '未下发' WHEN A.ATTENDANCE_CONFIRM_STATUS = 2 THEN '已下发' WHEN
+        A.ATTENDANCE_CONFIRM_STATUS = 3 THEN
+        '已确认' ELSE '' END) AS ATTENDANCE_CONFIRM_STATUS_DESC,
+        (CASE WHEN A.STATUS = 1 THEN '正常' WHEN A.STATUS = 2 THEN '异常' WHEN A.STATUS = 3 THEN '请假' ELSE '' END) AS
+        ATTENDANCE_STATUS_DESC
+        FROM TB_ATTENDANCE_RECORD_INFO A
+        LEFT JOIN VM_TEAM_INFO B ON A.TEAM_ID = B.TEAM_ID
+        WHERE 1=1
+        <if test="shift.userId != null">
+            AND A.USER_ID = #{shift.userId}
+        </if>
+        <if test="shift.startDate != null and shift.startDate != '' and shift.endDate != null and shift.endDate != ''">
+            AND (A.TEAM_DATE BETWEEN STR_TO_DATE(#{shift.startDate},'%Y-%m-%d') AND
+            STR_TO_DATE(#{shift.endDate},'%Y-%m-%d') )
+        </if>
+        <if test="shift.teamBatchNo != null and shift.teamBatchNo != ''">
+            AND A.TEAM_BATCH_NO = #{shift.teamBatchNo}
+        </if>
+        <if test="shift.teamConfirmStatus != null">
+            AND A.TEAM_CONFIRM_STATUS = #{shift.teamConfirmStatus}
+        </if>
+        <if test="shift.attendanceBatchNo != null and shift.attendanceBatchNo != ''">
+            AND A.ATTENDANCE_BATCH_NO = #{shift.attendanceBatchNo}
+        </if>
+        <if test="shift.attendanceConfirmStatus != null">
+            AND A.ATTENDANCE_CONFIRM_STATUS = #{shift.attendanceConfirmStatus}
+        </if>
+    </select>
+    <select id="selectByLeaveRecordId" resultMap="AppShiftMap" resultType="list">
+        SELECT DISTINCT A.ID,A.TEAM_DATE AS SHIFT_DATE,B.CUSTOMER_NAME,B.STATION_NAME,B.STATION_LONGITUDE
+        ,B.STATION_LATITUDE ,
+        B.TEAM_NAME AS SHIFT_NAME,B.START_TIME ,B.END_TIME, A.RECORD_TYPE ,A.HOURS ,A.TEAM_CONFIRM_STATUS ,
+        A.ON_DUTY_TIME,A.ON_DUTY_STATUS ,A.OFF_DUTY_TIME,A.OFF_DUTY_STATUS ,A.STATUS AS ATTENDANCE_STATUS,
+        (CASE WHEN A.RECORD_TYPE = 1 THEN '正常' WHEN A.RECORD_TYPE = 2 THEN '加班' WHEN A.RECORD_TYPE = 3 THEN '调班' ELSE ''
+        END) AS RECORD_TYPE_DESC,
+        (CASE WHEN A.TEAM_CONFIRM_STATUS = 1 THEN '未下发' WHEN A.TEAM_CONFIRM_STATUS = 2 THEN '已下发' WHEN
+        A.TEAM_CONFIRM_STATUS = 3 THEN
+        '已确认' ELSE '' END) AS CONFIRM_STATUS_DESC,
+        (CASE WHEN A.ATTENDANCE_CONFIRM_STATUS = 1 THEN '未下发' WHEN A.ATTENDANCE_CONFIRM_STATUS = 2 THEN '已下发' WHEN
+        A.ATTENDANCE_CONFIRM_STATUS = 3 THEN
+        '已确认' ELSE '' END) AS ATTENDANCE_CONFIRM_STATUS_DESC,
+        (CASE WHEN A.STATUS = 1 THEN '正常' WHEN A.STATUS = 2 THEN '异常' WHEN A.STATUS = 3 THEN '请假' ELSE '' END) AS
+        ATTENDANCE_STATUS_DESC,
+        C.REPLACE_USER_ID ,d.NAME AS REPLACE_USER_NAME
+        FROM TB_ATTENDANCE_RECORD_INFO A
+        LEFT JOIN VM_TEAM_INFO B ON A.TEAM_ID = B.TEAM_ID
+        left join TB_CHANGE_RECORD_INFO c on c.ATTENDANCE = a.ID
+        left join tb_user_info d on c.REPLACE_USER_ID = d.ID
+        WHERE 1=1 and c.LEAVE_RECORD_ID = #{leaveId}
+    </select>
+
+    <select id="selectTeamBatchNo" resultType="string" parameterType="list">
+        select DISTINCT TEAM_BATCH_NO from TB_ATTENDANCE_RECORD_INFO where TEAM_BATCH_NO IS NOT NULL and ID in
+        <foreach collection="list" index="index" item="item" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </select>
+
+    <select id="selectAttendanceBatchNo" resultType="string" parameterType="list">
+        select DISTINCT ATTENDANCE_BATCH_NO from TB_ATTENDANCE_RECORD_INFO where ATTENDANCE_BATCH_NO IS NOT NULL and ID in
+        <foreach collection="list" index="index" item="item" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </select>
+
+    <select id="selectCountByUnUpdateStatus" resultType="long">
+        select count(id) from tb_attendance_record_info where (OFF_DUTY_STATUS = 2 or ON_DUTY_STATUS = 2 or OFF_DUTY_STATUS =3 or ON_DUTY_STATUS =3) and STATUS is null and TEAM_DATE <![CDATA[ < ]]> sysdate()
+    </select>
+
+    <update id="updateAttendanceStatus" >
+        update tb_attendance_record_info set STATUS = 2 where (OFF_DUTY_STATUS = 2 or ON_DUTY_STATUS = 2 or OFF_DUTY_STATUS =3 or ON_DUTY_STATUS =3) and STATUS is null and TEAM_DATE <![CDATA[ < ]]> sysdate()
+    </update>
+
+    <select id="selectCountByUserId" parameterType="long" resultType="long">
+        select count(id) from TB_ATTENDANCE_RECORD_INFO where user_id = #{userId}
+    </select>
+
+    <select id="selectTotalAppShiftInfoByCondition" resultMap="AppShiftMap"
+            resultType="list">
+        SELECT DISTINCT A.ID,A.TEAM_DATE AS SHIFT_DATE,B.CUSTOMER_NAME,B.STATION_NAME,B.STATION_LONGITUDE
+        ,B.STATION_LATITUDE ,
+        B.TEAM_NAME AS SHIFT_NAME,B.START_TIME ,B.END_TIME, A.RECORD_TYPE ,A.HOURS ,A.TEAM_CONFIRM_STATUS ,
+        A.ON_DUTY_TIME,A.ON_DUTY_STATUS ,A.OFF_DUTY_TIME,A.OFF_DUTY_STATUS ,A.STATUS AS ATTENDANCE_STATUS,
+        (CASE WHEN A.RECORD_TYPE = 1 THEN '正常' WHEN A.RECORD_TYPE = 2 THEN '加班' WHEN A.RECORD_TYPE = 3 THEN '调班' ELSE ''
+        END) AS RECORD_TYPE_DESC,
+        (CASE WHEN A.TEAM_CONFIRM_STATUS = 1 THEN '未下发' WHEN A.TEAM_CONFIRM_STATUS = 2 THEN '已下发' WHEN
+        A.TEAM_CONFIRM_STATUS = 3 THEN
+        '已确认' ELSE '' END) AS CONFIRM_STATUS_DESC,
+        (CASE WHEN A.ATTENDANCE_CONFIRM_STATUS = 1 THEN '未下发' WHEN A.ATTENDANCE_CONFIRM_STATUS = 2 THEN '已下发' WHEN
+        A.ATTENDANCE_CONFIRM_STATUS = 3 THEN
+        '已确认' ELSE '' END) AS ATTENDANCE_CONFIRM_STATUS_DESC,
+        (CASE WHEN A.STATUS = 1 THEN '正常' WHEN A.STATUS = 2 THEN '异常' WHEN A.STATUS = 3 THEN '请假' ELSE '' END) AS
+        ATTENDANCE_STATUS_DESC
+        FROM TB_ATTENDANCE_RECORD_INFO A
+        LEFT JOIN VM_TEAM_INFO B ON A.TEAM_ID = B.TEAM_ID
+        WHERE 1=1
+        <if test="shift.userId != null">
+            AND A.USER_ID = #{shift.userId}
+        </if>
+        <if test="shift.startDate != null and shift.startDate != '' and shift.endDate != null and shift.endDate != ''">
+            AND (A.TEAM_DATE BETWEEN STR_TO_DATE(#{shift.startDate},'%Y-%m-%d') AND
+            STR_TO_DATE(#{shift.endDate},'%Y-%m-%d') )
+        </if>
+        <if test="shift.teamBatchNo != null and shift.teamBatchNo != ''">
+            AND A.TEAM_BATCH_NO = #{shift.teamBatchNo}
+        </if>
+        <if test="shift.attendanceBatchNo != null and shift.attendanceBatchNo != ''">
+            AND A.ATTENDANCE_BATCH_NO = #{shift.attendanceBatchNo}
+        </if>
+    </select>
+
+    <select id="selectAppAttendanceTotalByCondition" resultMap="AppAttendanceTotalMap">
+        SELECT (CASE WHEN SUM(CASE WHEN A.HOURS IS NULL THEN 0 ELSE A.HOURS END) IS NULL THEN 0 ELSE SUM(CASE WHEN
+        A.HOURS IS NULL THEN 0 ELSE A.HOURS END) END) AS TOTAL_HOURS,
+        COUNT(CASE WHEN A.RECORD_TYPE IS NULL THEN NULL ELSE A.RECORD_TYPE END) AS TOTAL_DAYS,
+        COUNT(CASE WHEN A.STATUS = 2 THEN A.STATUS ELSE NULL END ) AS TOTAL_ERROR
+        FROM TB_ATTENDANCE_RECORD_INFO A
+        WHERE 1=1
+        <if test="attendance.userId != null">
+            AND A.USER_ID = #{attendance.userId}
+        </if>
+        <if test="attendance.startDate != null and attendance.startDate != '' and attendance.endDate != null and attendance.endDate != ''">
+            AND (A.TEAM_DATE BETWEEN STR_TO_DATE(#{attendance.startDate},'%Y-%m-%d') AND
+            STR_TO_DATE(#{attendance.endDate},'%Y-%m-%d') )
+        </if>
+        <if test="attendance.teamBatchNo != null and attendance.teamBatchNo != ''">
+            AND A.TEAM_BATCH_NO = #{attendance.teamBatchNo}
+        </if>
+        <if test="attendance.attendanceBatchNo != null and attendance.attendanceBatchNo != ''">
+            AND A.ATTENDANCE_BATCH_NO = #{attendance.attendanceBatchNo}
+        </if>
+    </select>
+
+    <select id="getTotalCustomer" resultType="java.lang.Long">
+        select count(distinct s.CUSTOMER_ID)
+        from tb_attendance_record_info a,tb_team_info t,tb_station_info s,tb_customer_info c
+        where a.team_id = t.ID and t.STATION_ID = s.ID and s.CUSTOMER_ID = c.ID
+        <if test="attendance.teamDateStr != null and attendance.teamDateStr != ''">
+            and a.TEAM_DATE = STR_TO_DATE(#{attendance.teamDateStr},'%Y-%m-%d')
+        </if>
+        <if test="attendance.teamId != null">
+            AND t.id = #{attendance.teamId}
+        </if>
+        <if test="attendance.stationId != null">
+            AND s.id = #{attendance.stationId}
+        </if>
+        <if test="attendance.customerId != null">
+            AND c.id = #{attendance.customerId}
+        </if>
+    </select>
+
+    <select id="getTotalStation" resultType="java.lang.Long">
+        select count(distinct t.station_id)
+        from tb_attendance_record_info a,tb_team_info t,tb_station_info s,tb_customer_info c
+        where a.team_id = t.ID and t.STATION_ID = s.ID and s.CUSTOMER_ID = c.ID
+        <if test="attendance.teamDateStr != null and attendance.teamDateStr != ''">
+            and a.TEAM_DATE = STR_TO_DATE(#{attendance.teamDateStr},'%Y-%m-%d')
+        </if>
+        <if test="attendance.teamId != null">
+            AND t.id = #{attendance.teamId}
+        </if>
+        <if test="attendance.stationId != null">
+            AND s.id = #{attendance.stationId}
+        </if>
+        <if test="attendance.customerId != null">
+            AND c.id = #{attendance.customerId}
+        </if>
+    </select>
+
+    <select id="getTotalTeam" resultType="java.lang.Long">
+        select count(distinct a.TEAM_ID)
+        from tb_attendance_record_info a,tb_team_info t,tb_station_info s,tb_customer_info c
+        where a.team_id = t.ID and t.STATION_ID = s.ID and s.CUSTOMER_ID = c.ID
+        <if test="attendance.teamDateStr != null and attendance.teamDateStr != ''">
+            and a.TEAM_DATE = STR_TO_DATE(#{attendance.teamDateStr},'%Y-%m-%d')
+        </if>
+        <if test="attendance.teamId != null">
+            AND t.id = #{attendance.teamId}
+        </if>
+        <if test="attendance.stationId != null">
+            AND s.id = #{attendance.stationId}
+        </if>
+        <if test="attendance.customerId != null">
+            AND c.id = #{attendance.customerId}
+        </if>
+    </select>
+
+    <select id="getTotalUser" resultType="java.lang.Long">
+        select count(a.id)
+        from tb_attendance_record_info a,tb_team_info t,tb_station_info s,tb_customer_info c
+        where a.team_id = t.ID and t.STATION_ID = s.ID and s.CUSTOMER_ID = c.ID
+        <if test="attendance.teamDateStr != null and attendance.teamDateStr != ''">
+            and a.TEAM_DATE = STR_TO_DATE(#{attendance.teamDateStr},'%Y-%m-%d')
+        </if>
+        <if test="attendance.teamId != null">
+            AND t.id = #{attendance.teamId}
+        </if>
+        <if test="attendance.stationId != null">
+            AND s.id = #{attendance.stationId}
+        </if>
+        <if test="attendance.customerId != null">
+            AND c.id = #{attendance.customerId}
+        </if>
+    </select>
+
+    <select id="listUserAttendance" resultMap="UserAttendanceMap">
+        select @rownum:=@rownum+1 AS ROW_NUM,DT.*
+        FROM (SELECT @rownum:=( case when #{attendance.page} > 1 then #{attendance.page}-1 else 0 end) * (case when #{attendance.pageSize}>0 then #{attendance.pageSize} else 0 end)) r,
+        (SELECT v.GROUP_NAME,v.CUSTOMER_NAME,v.STATION_NAME,v.TEAM_NAME,v.START_TIME,v.END_TIME,a.TEAM_CONFIRM_STATUS
+        FROM tb_attendance_record_info a left join vm_team_info v on a.TEAM_ID = v.TEAM_ID
+        where V.GROUP_ID IN (
+            SELECT ID FROM TB_GROUP_INFO where ID = #{groupId}
+        UNION
+        SELECT ID FROM TB_GROUP_INFO where ID in (
+        select id from (
+        select t1.id,t1.UPPER_GROUP_ID,t2.*,
+        if(find_in_set(UPPER_GROUP_ID, @pids) > 0, @pids := concat(@pids, ',', id), 0) as ischild
+        from (
+        select id ,UPPER_GROUP_ID from tb_group_info t where 1=1 order by UPPER_GROUP_ID, id
+        ) t1,
+        (select @pids := #{groupId}) t2
+        ) t3 where ischild != 0
+        )
+        )
+        <if test="attendance.userId != null">
+            AND a.USER_ID = #{attendance.userId}
+        </if>
+        <if test="attendance.groupId != null">
+            and V.group_id = #{attendance.groupId}
+        </if>
+        <if test="attendance.teamDateStr != null and attendance.teamDateStr != ''">
+            and a.TEAM_DATE = STR_TO_DATE(#{attendance.teamDateStr},'%Y-%m-%d')
+        </if>) DT
+    </select>
+
+    <select id="getPersonalAtten" resultType="com.chinaunicom.ams.model.AttendanceRecordModel"
+            resultMap="UserAttendanceMap">
+        select @rownum:=@rownum+1 AS ROW_NUM,DT.*
+        FROM (SELECT @rownum:=( case when #{user.page} > 1 then #{user.page}-1 else 0 end) * (case when #{user.pageSize}>0 then #{user.pageSize} else 0 end)) r,
+        (SELECT v.GROUP_NAME,v.CUSTOMER_NAME,v.STATION_NAME,v.TEAM_NAME,v.START_TIME,v.END_TIME,a.TEAM_CONFIRM_STATUS
+        FROM tb_attendance_record_info a left join vm_team_info v on a.TEAM_ID = v.TEAM_ID
+        where 1 = 1
+        <if test="user.id != null">
+            AND a.USER_ID = #{user.id}
+        </if>
+        <if test="user.startDate != null and user.startDate != '' and user.endDate != null and user.endDate != ''">
+            AND (A.TEAM_DATE BETWEEN STR_TO_DATE(#{user.startDate},'%Y-%m-%d') AND
+            STR_TO_DATE(#{user.endDate},'%Y-%m-%d') )
+        </if>) DT
+    </select>
+
+    <select id="scheduleQuery" resultMap="UserAttendanceMap">
+        select @rownum:=@rownum+1 AS ROW_NUM,DT.*
+        FROM (SELECT @rownum:=( case when #{attendance.page} > 1 then #{attendance.page}-1 else 0 end) * (case when #{attendance.pageSize}>0 then #{attendance.pageSize} else 0 end)) r,
+        (select a.id,a.user_id as USER_ID,u.name as
+        USER_NAME,V.GROUP_ID,V.GROUP_NAME,V.CUSTOMER_ID,v.CUSTOMER_NAME,V.STATION_ID,v.STATION_NAME,a.team_date,
+        V.TEAM_ID,v.TEAM_NAME,A.TEAM_CONFIRM_STATUS, v.START_TIME,v.END_TIME,A.HOURS,
+        (case when a.RECORD_TYPE = 1 then '正常班' when a.RECORD_TYPE = 2 then '加班' when a.RECORD_TYPE = 3 then '调班' else '其他' END) as RECORD_TYPE_DESC
+        from tb_attendance_record_info a left join vm_team_info v on a.TEAM_ID = v.TEAM_ID
+        left join tb_user_info u on a.USER_ID = u.ID
+        left join tb_user_info x on A.CREATE_USER_ID = X.ID
+        where 1 = 1 and V.GROUP_ID IN (
+        SELECT ID FROM TB_GROUP_INFO where ID = #{attendance.userGroupId}
+        UNION
+        SELECT ID FROM TB_GROUP_INFO where ID in (
+        select id from (
+        select t1.id,t1.UPPER_GROUP_ID,t2.*,
+        if(find_in_set(UPPER_GROUP_ID, @pids) > 0, @pids := concat(@pids, ',', id), 0) as ischild
+        from (
+        select id ,UPPER_GROUP_ID from tb_group_info t where 1=1 order by UPPER_GROUP_ID, id
+        ) t1,
+        (select @pids := #{attendance.userGroupId}) t2
+        ) t3 where ischild != 0
+        )
+        )
+        <if test="attendance.groupId != null">
+            AND V.GROUP_ID = #{attendance.groupId}
+        </if>
+        <if test="attendance.importName != null and attendance.importName != ''">
+            AND x.name LIKE concat ('%', #{attendance.importName} ,'%')
+        </if>
+        <if test="attendance.customerId != null">
+            AND V.CUSTOMER_ID = #{attendance.customerId}
+        </if>
+        <if test="attendance.stationId != null">
+            AND V.STATION_ID = #{attendance.stationId}
+        </if>
+        <if test="attendance.teamId != null">
+            AND V.TEAM_ID = #{attendance.teamId}
+        </if>
+        <if test="attendance.teamConfirmStatus != null">
+            AND A.TEAM_CONFIRM_STATUS = #{attendance.teamConfirmStatus}
+        </if>
+        <if test="attendance.recordType != null">
+            AND a.RECORD_TYPE = #{attendance.recordType}
+        </if>
+        <if test="attendance.userName != null and attendance.userName !=''">
+            AND u.name LIKE concat ('%', #{attendance.userName} ,'%')
+        </if>
+        <if test="attendance.startDate != null and attendance.startDate != '' and attendance.endDate != null and attendance.endDate != ''">
+            AND (A.TEAM_DATE BETWEEN STR_TO_DATE(#{attendance.startDate},'%Y-%m-%d') AND
+            STR_TO_DATE(#{attendance.endDate},'%Y-%m-%d') )
+        </if>
+        <if test="attendance.importStartDate != null and attendance.importStartDate != '' and attendance.importEndDate != null and attendance.importEndDate != ''">
+            AND (A.CREATE_DATE BETWEEN STR_TO_DATE(#{attendance.importStartDate},'%Y-%m-%d') AND
+            STR_TO_DATE(#{attendance.importEndDate},'%Y-%m-%d') )
+        </if>
+        ) DT order by dt.team_date desc,dt.id
+    </select>
+
+    <delete id="deleteShiftById" parameterType="long">
+        delete from tb_attendance_record_info where id = #{id}
+    </delete>
+
+    <select id="attendanceConfirmQuery" resultMap="UserAttendanceMap">
+        select @rownum:=@rownum+1 AS ROW_NUM,DT.*
+        FROM (SELECT @rownum:=( case when #{attendance.page} > 1 then #{attendance.page}-1 else 0 end) * (case when #{attendance.pageSize}>0 then #{attendance.pageSize} else 0 end)) r,
+        (select a.id,a.user_id as USER_ID,u.name as USER_NAME,A.HOURS,
+        TRUNCATE((case when TIMESTAMPDIFF(MINUTE, A.ON_DUTY_TIME , A.OFF_DUTY_TIME) > A.HOURS then A.HOURS
+        when TIMESTAMPDIFF(MINUTE, A.ON_DUTY_TIME , A.OFF_DUTY_TIME) is null then 0 else TIMESTAMPDIFF(MINUTE, A.ON_DUTY_TIME , A.OFF_DUTY_TIME) END)/60,1)
+        AS REAL_HOURS,
+        V.GROUP_ID,V.GROUP_NAME,V.CUSTOMER_ID,v.CUSTOMER_NAME,V.STATION_ID,v.STATION_NAME,a.team_date,
+        V.TEAM_ID,v.TEAM_NAME,A.TEAM_CONFIRM_STATUS, v.START_TIME,v.END_TIME,A.ATTENDANCE_CONFIRM_STATUS
+        from tb_attendance_record_info a LEFT JOIN vm_team_info v
+        on a.TEAM_ID = v.TEAM_ID
+        left join tb_user_info u on a.USER_ID = u.ID
+        where a.TEAM_DATE <![CDATA[ <= ]]> sysdate() and a.TEAM_CONFIRM_STATUS = 3 AND V.GROUP_ID IN (
+        SELECT ID FROM TB_GROUP_INFO where ID = #{groupId}
+        UNION
+        SELECT ID FROM TB_GROUP_INFO where ID in (
+        select id from (
+        select t1.id,t1.UPPER_GROUP_ID,t2.*,
+        if(find_in_set(UPPER_GROUP_ID, @pids) > 0, @pids := concat(@pids, ',', id), 0) as ischild
+        from (
+        select id ,UPPER_GROUP_ID from tb_group_info t where 1=1 order by UPPER_GROUP_ID, id
+        ) t1,
+        (select @pids := #{groupId}) t2
+        ) t3 where ischild != 0
+        )
+        )
+        <if test="attendance.groupId != null">
+            AND V.GROUP_ID = #{attendance.groupId}
+        </if>
+        <if test="attendance.customerId != null">
+            AND V.CUSTOMER_ID = #{attendance.customerId}
+        </if>
+        <if test="attendance.stationId != null">
+            AND V.STATION_ID = #{attendance.stationId}
+        </if>
+        <if test="attendance.teamId != null">
+            AND V.TEAM_ID = #{attendance.teamId}
+        </if>
+        <if test="attendance.attendanceConfirmStatus != null">
+            AND A.ATTENDANCE_CONFIRM_STATUS = #{attendance.attendanceConfirmStatus}
+        </if>
+        <if test="attendance.userName != null and attendance.userName != ''">
+            AND U.name like concat ('%', #{attendance.userName} ,'%')
+        </if>
+        <if test="attendance.startDate != null and attendance.startDate != '' and attendance.endDate != null and attendance.endDate != ''">
+            AND (A.TEAM_DATE BETWEEN STR_TO_DATE(#{attendance.startDate},'%Y-%m-%d') AND
+            STR_TO_DATE(#{attendance.endDate},'%Y-%m-%d') )
+        </if>) DT
+
+    </select>
+
+    <update id="updateShiftConfirmStatusById" parameterType="java.util.List">
+        UPDATE TB_ATTENDANCE_RECORD_INFO SET TEAM_CONFIRM_STATUS = #{status}
+        WHERE ID IN
+        <foreach collection="list" index="index" item="item" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </update>
+
+    <update id="updateAttendanceConfirmStatusById" parameterType="java.util.List">
+        UPDATE TB_ATTENDANCE_RECORD_INFO SET ATTENDANCE_CONFIRM_STATUS = #{status}
+        WHERE
+        <foreach collection="list" separator="or" item="item" index="index">
+            ID = #{item}
+        </foreach>
+    </update>
+
+    <update id="updateOnDutyInfoByUserId" >
+        UPDATE TB_ATTENDANCE_RECORD_INFO SET ON_DUTY_STATUS = #{attendance.onDutyStatus}, ON_DUTY_LONGITUDE =
+        #{attendance.onDutyLongitude}, ON_DUTY_LATITUDE = #{attendance.onDutyLatitude},ON_DUTY_TIME =
+        #{attendance.onDutyTime}
+        WHERE USER_ID = #{attendance.userId} AND ID = #{attendance.id}
+    </update>
+
+    <update id="updateOffDutyInfoByUserId">
+        UPDATE TB_ATTENDANCE_RECORD_INFO SET OFF_DUTY_STATUS = #{attendance.offDutyStatus}, OFF_DUTY_LONGITUDE =
+        #{attendance.offDutyLongitude}, OFF_DUTY_LATITUDE = #{attendance.offDutyLatitude},OFF_DUTY_TIME =
+        #{attendance.offDutyTime}
+        WHERE USER_ID = #{attendance.userId} AND ID = #{attendance.id}
+    </update>
+
+    <update id="updateTeamConfirmStatus">
+        update tb_attendance_record_info set TEAM_CONFIRM_STATUS = 3,TEAM_BATCH_NO = #{batchNo}
+        where
+        <foreach collection="list" separator="or" item="item" index="index">
+            ID = #{item}
+        </foreach>
+        and TEAM_CONFIRM_STATUS = 1
+    </update>
+
+    <update id="updateAttendanceConfirmStatus">
+        update tb_attendance_record_info set ATTENDANCE_CONFIRM_STATUS = 2,ATTENDANCE_BATCH_NO = #{batchNo}
+        where
+        <foreach collection="list" separator="or" item="item" index="index">
+            ID = #{item}
+        </foreach>
+        and ATTENDANCE_CONFIRM_STATUS = 1
+    </update>
+
+    <insert id="insertBatch" parameterType="list">
+        INSERT into tb_attendance_record_info (USER_ID, TEAM_ID, TEAM_DATE, HOURS, CREATE_DATE, CREATE_USER_ID,ON_DUTY_STATUS,OFF_DUTY_STATUS,
+        RECORD_TYPE, TEAM_CONFIRM_STATUS, ATTENDANCE_CONFIRM_STATUS)
+        select
+        s.* FROM
+        (
+        <foreach collection="list" item="attendance" separator="union all">
+            SELECT
+            #{attendance.userId} as USER_ID,#{attendance.teamId} as TEAM_ID,#{attendance.teamDate} as
+            TEAM_DATE,#{attendance.hours} as HOURS,
+            #{attendance.createDate} as CREATE_DATE,#{attendance.createUserId} as
+            CREATE_USER_ID,#{attendance.onDutyStatus} as ON_DUTY_STATUS,#{attendance.offDutyStatus} as OFF_DUTY_STATUS,
+            #{attendance.recordType} as RECORD_TYPE,
+            #{attendance.teamConfirmStatus} as TEAM_CONFIRM_STATUS,
+            #{attendance.attendanceConfirmStatus} as ATTENDANCE_CONFIRM_STATUS
+            FROM dual
+        </foreach>
+        ) s
+    </insert>
+
+    <insert id="insertUserMsg" parameterType="list">
+        insert into tb_user_msg_info (USER_ID,MSG_TYPE,TITLE,TEXT,RELATED,CREATE_DATE,CREATE_USER_ID,STATUS)
+        select s.* from
+        (
+        <foreach collection="list" item="msg" separator="union all">
+            SELECT
+            #{msg.userId} as USER_ID,#{msg.msgType} as MSG_TYPE,#{msg.title} as TITLE,#{msg.text} as TEXT,
+            #{msg.related} as RELATED,#{msg.createDate} as CREATE_DATE,#{msg.createUserId} as CREATE_USER_ID,
+            #{msg.status} as STATUS
+            FROM dual
+        </foreach>
+        ) s
+    </insert>
+
+    <select id="selectAttendanceConfirmList" resultMap="UserAttendanceMap">
+        select @rownum:=@rownum+1 AS ROW_NUM,DT.*
+        FROM (SELECT @rownum:=( case when #{attendance.page} > 1 then #{attendance.page}-1 else 0 end) * (case when #{attendance.pageSize}>0 then #{attendance.pageSize} else 0 end)) r,
+        (SELECT A.ID ,A.USER_ID,A.ATTENDANCE_CONFIRM_STATUS
+        FROM TB_ATTENDANCE_RECORD_INFO A
+        LEFT JOIN VM_TEAM_INFO B ON A.TEAM_ID = B.TEAM_ID
+        WHERE A.TEAM_CONFIRM_STATUS = 3 AND B.GROUP_ID IN (
+        SELECT ID FROM TB_GROUP_INFO where ID = #{groupId}
+        UNION
+        SELECT ID FROM TB_GROUP_INFO where ID in (
+        select id from (
+        select t1.id,t1.UPPER_GROUP_ID,t2.*,
+        if(find_in_set(UPPER_GROUP_ID, @pids) > 0, @pids := concat(@pids, ',', id), 0) as ischild
+        from (
+        select id ,UPPER_GROUP_ID from tb_group_info t where 1=1 order by UPPER_GROUP_ID, id
+        ) t1,
+        (select @pids := #{groupId}) t2
+        ) t3 where ischild != 0
+        )
+        )
+        <if test="attendance.groupId != null">
+            AND B.GROUP_ID = #{attendance.groupId}
+        </if>
+        <if test="attendance.customerId != null">
+            AND B.CUSTOMER_ID = #{attendance.customerId}
+        </if>
+        <if test="attendance.stationId != null">
+            AND B.STATION_ID = #{attendance.stationId}
+        </if>
+        <if test="attendance.teamId != null">
+            AND B.TEAM_ID = #{attendance.teamId}
+        </if>
+        <if test="attendance.attendanceConfirmStatus != null">
+            AND A.ATTENDANCE_CONFIRM_STATUS = #{attendance.attendanceConfirmStatus}
+        </if>
+        <if test="attendance.startDate != null and attendance.startDate != '' and attendance.endDate != null and attendance.endDate != ''">
+            AND (A.TEAM_DATE BETWEEN STR_TO_DATE(#{attendance.startDate},'%Y-%m-%d') AND
+            STR_TO_DATE(#{attendance.endDate},'%Y-%m-%d') )
+        </if>) DT
+    </select>
+
+    <select id="selectTeamConfirmList" resultMap="UserAttendanceMap">
+        select @rownum:=@rownum+1 AS ROW_NUM,DT.*
+        FROM (SELECT @rownum:=( case when #{attendance.page} > 1 then #{attendance.page}-1 else 0 end) * (case when #{attendance.pageSize}>0 then #{attendance.pageSize} else 0 end)) r,
+        (SELECT A.ID ,A.USER_ID,A.TEAM_CONFIRM_STATUS
+        FROM TB_ATTENDANCE_RECORD_INFO A
+        LEFT JOIN VM_TEAM_INFO B ON A.TEAM_ID = B.TEAM_ID
+        WHERE B.GROUP_ID in (
+        SELECT ID FROM TB_GROUP_INFO where ID = #{groupId}
+        UNION
+        SELECT ID FROM TB_GROUP_INFO where ID in (
+        select id from (
+        select t1.id,t1.UPPER_GROUP_ID,t2.*,
+        if(find_in_set(UPPER_GROUP_ID, @pids) > 0, @pids := concat(@pids, ',', id), 0) as ischild
+        from (
+        select id ,UPPER_GROUP_ID from tb_group_info t where 1=1 order by UPPER_GROUP_ID, id
+        ) t1,
+        (select @pids := #{groupId}) t2
+        ) t3 where ischild != 0
+        )
+        )
+        <if test="attendance.groupId != null">
+            AND B.GROUP_ID = #{attendance.groupId}
+        </if>
+        <if test="attendance.customerId != null">
+            AND B.CUSTOMER_ID = #{attendance.customerId}
+        </if>
+        <if test="attendance.stationId != null">
+            AND B.STATION_ID = #{attendance.stationId}
+        </if>
+        <if test="attendance.teamId != null">
+            AND B.TEAM_ID = #{attendance.teamId}
+        </if>
+        <if test="attendance.teamConfirmStatus != null">
+            AND A.TEAM_CONFIRM_STATUS = #{attendance.teamConfirmStatus}
+        </if>
+        <if test="attendance.startDate != null and attendance.startDate != '' and attendance.endDate != null and attendance.endDate != ''">
+            AND (A.TEAM_DATE BETWEEN STR_TO_DATE(#{attendance.startDate},'%Y-%m-%d') AND
+            STR_TO_DATE(#{attendance.endDate},'%Y-%m-%d') )
+        </if>
+        ) DT
+    </select>
+
+    <select id="selectAppTeamConfirmList" resultMap="UserAttendanceMap">
+        select a.id,a.user_id as USER_ID,u.name as
+        USER_NAME,V.GROUP_ID,V.GROUP_NAME,V.CUSTOMER_ID,v.CUSTOMER_NAME,V.STATION_ID,v.STATION_NAME,a.team_date,
+        V.TEAM_ID,v.TEAM_NAME,A.TEAM_CONFIRM_STATUS, v.START_TIME,v.END_TIME,A.HOURS
+        from tb_attendance_record_info a left join vm_team_info v on a.TEAM_ID = v.TEAM_ID
+        left join tb_user_info u on a.USER_ID = u.ID
+        where 1 = 1
+        <if test="attendance.teamConfirmStatus != null">
+            AND A.TEAM_CONFIRM_STATUS = #{attendance.teamConfirmStatus}
+        </if>
+        order by a.create_date desc
+    </select>
+
+
+    <select id="selectCustomerSheet" resultMap="CustomerMap">
+        select distinct id as customer_id, customer_name from tb_customer_info where 1=1
+    </select>
+    <select id="selectStationSheet" resultMap="StationMap" parameterType="long">
+        select distinct id as station_id, station_name from tb_station_info where customer_id = #{customerId}
+    </select>
+    <select id="selectTeamSheet" resultMap="TeamMap" parameterType="long">
+        select distinct id as team_id, team_name from tb_team_info where station_id = #{stationId}
+    </select>
+    <select id="selectTeamDateByUserId" resultMap="BaseResultMap">
+        SELECT distinct team_date FROM tb_attendance_record_info
+        where user_id = #{userId}
+    </select>
+
+    <select id="selectTeamDateByUserIdAndDate" resultType="string">
+        SELECT distinct date_format(team_date, '%Y-%m-%d') FROM tb_attendance_record_info
+        where user_id = #{attendance.userId}
+        <if test="attendance.startDate != null and attendance.startDate != '' and attendance.endDate != null and attendance.endDate != ''">
+            AND (TEAM_DATE BETWEEN STR_TO_DATE(#{attendance.startDate},'%Y-%m-%d') AND
+            STR_TO_DATE(#{attendance.endDate},'%Y-%m-%d') )
+        </if>
+    </select>
+
+    <select id="selectGroupSheet" resultType="com.chinaunicom.ams.model.GroupInfoModel" resultMap="GroupMap">
+        select CONCAT(ID,'-',GROUP_NAME) as GROUP_NAME from tb_group_info
+    </select>
+
+    <select id="selectHrLevelSheet" resultType="com.chinaunicom.ams.model.HrLevelModel" resultMap="HrLevelMap">
+        select LEVEL from tb_hr_level
+    </select>
+    <select id="stationExcelQuery" resultMap="UserAttendanceMap">
+        SELECT v.HR_NO,v.NAME as USER_NAME,V.ATTENDANCE_MIN AS REAL_HOURS,
+        (CASE WHEN a.RECORD_TYPE = 1 THEN '正常' WHEN a.RECORD_TYPE = 2 THEN '加班' WHEN a.RECORD_TYPE = 3 THEN '调班' ELSE '' END) as RECORD_TYPE_DESC ,
+        (case when b.GROUP_LEVEL = '保安小队' then c.GROUP_NAME else b.GROUP_NAME end )as GROUP_NAME ,
+        DATE_FORMAT(v.TEAM_DATE,'%Y-%m-%d') as TEAM_DATE_str,v.CUSTOMER_NAME,v.STATION_NAME,v.TEAM_NAME , CONCAT(v.START_TIME,'-',v.END_TIME)
+        as team_name_str,a.ON_DUTY_TIME,a.OFF_DUTY_TIME,
+        (CASE WHEN v.STATUS = 1 THEN '正常' WHEN (v.ON_DUTY_STATUS = 2 or v.OFF_DUTY_STATUS = 2) THEN '未打卡' when v.ON_DUTY_STATUS = 3 then '迟到' when v.OFF_DUTY_STATUS = 3 then '早退' when (v.ON_DUTY_STATUS = 3 and v.OFF_DUTY_STATUS = 3) then '迟到早退' WHEN v.STATUS = 3 THEN '请假' ELSE '异常' END) as ATTENDANCE_STATUS
+        FROM vm_duty_statistics_info v
+        left join tb_attendance_record_info a
+        on v.user_id = a.user_id and v.team_id = a.team_id and v.team_date = a.team_date
+        left join tb_group_info b on  v.group_id = b.id
+        left join tb_group_info c on b.UPPER_GROUP_ID = c.ID
+        where v.GROUP_ID in (
+        SELECT ID FROM TB_GROUP_INFO where ID = #{groupId}
+        UNION
+        SELECT ID FROM TB_GROUP_INFO where ID in (
+        select id from (
+        select t1.id,t1.UPPER_GROUP_ID,t2.*,
+        if(find_in_set(UPPER_GROUP_ID, @pids) > 0, @pids := concat(@pids, ',', id), 0) as ischild
+        from (
+        select id ,UPPER_GROUP_ID from tb_group_info t where 1=1 order by UPPER_GROUP_ID, id
+        ) t1,
+        (select @pids := #{groupId}) t2
+        ) t3 where ischild != 0
+        )
+        )
+        <if test="user.userName != null and user.userName != ''">
+            and v.NAME like concat('%',#{user.userName},'%')
+        </if>
+        <if test="user.startDate != null and user.startDate != '' and user.endDate != null and user.endDate != ''">
+            AND (a.TEAM_DATE BETWEEN STR_TO_DATE(#{user.startDate},'%Y-%m-%d') AND
+            STR_TO_DATE(#{user.endDate},'%Y-%m-%d') )
+        </if>
+        ORDER BY v.CUSTOMER_NAME,v.STATION_NAME,GROUP_NAME,team_name_str
+    </select>
+
+    <select id="selectAttendanceTeamReport" resultMap="AttendanceReportMap">
+        select b.HR_NO ,b.NAME AS USER_NAME,d.GROUP_NAME ,e.GROUP_NAME AS UPPER_GROUP_NAME,a.TEAM_ID,A.HOURS,c.CUSTOMER_NAME ,c.STATION_NAME ,c.TEAM_NAME ,#{user.queryDate} AS TEAM_DATE,
+        sum(case when TEAM_DATE like '%-01' and a.TEAM_ID is not null then A.RECORD_TYPE else 0 end) as 01_TEAM,
+        sum(case when TEAM_DATE like '%-02' and a.TEAM_ID is not null then A.RECORD_TYPE else 0 end) as 02_TEAM,
+        sum(case when TEAM_DATE like '%-03' and a.TEAM_ID is not null then A.RECORD_TYPE else 0 end) as 03_TEAM,
+        sum(case when TEAM_DATE like '%-04' and a.TEAM_ID is not null then A.RECORD_TYPE else 0 end) as 04_TEAM,
+        sum(case when TEAM_DATE like '%-05' and a.TEAM_ID is not null then A.RECORD_TYPE else 0 end) as 05_TEAM,
+        sum(case when TEAM_DATE like '%-06' and a.TEAM_ID is not null then A.RECORD_TYPE else 0 end) as 06_TEAM,
+        sum(case when TEAM_DATE like '%-07' and a.TEAM_ID is not null then A.RECORD_TYPE else 0 end) as 07_TEAM,
+        sum(case when TEAM_DATE like '%-08' and a.TEAM_ID is not null then A.RECORD_TYPE else 0 end) as 08_TEAM,
+        sum(case when TEAM_DATE like '%-09' and a.TEAM_ID is not null then A.RECORD_TYPE else 0 end) as 09_TEAM,
+        sum(case when TEAM_DATE like '%-10' and a.TEAM_ID is not null then A.RECORD_TYPE else 0 end) as 10_TEAM,
+        sum(case when TEAM_DATE like '%-11' and a.TEAM_ID is not null then A.RECORD_TYPE else 0 end) as 11_TEAM,
+        sum(case when TEAM_DATE like '%-12' and a.TEAM_ID is not null then A.RECORD_TYPE else 0 end) as 12_TEAM,
+        sum(case when TEAM_DATE like '%-13' and a.TEAM_ID is not null then A.RECORD_TYPE else 0 end) as 13_TEAM,
+        sum(case when TEAM_DATE like '%-14' and a.TEAM_ID is not null then A.RECORD_TYPE else 0 end) as 14_TEAM,
+        sum(case when TEAM_DATE like '%-15' and a.TEAM_ID is not null then A.RECORD_TYPE else 0 end) as 15_TEAM,
+        sum(case when TEAM_DATE like '%-16' and a.TEAM_ID is not null then A.RECORD_TYPE else 0 end) as 16_TEAM,
+        sum(case when TEAM_DATE like '%-17' and a.TEAM_ID is not null then A.RECORD_TYPE else 0 end) as 17_TEAM,
+        sum(case when TEAM_DATE like '%-18' and a.TEAM_ID is not null then A.RECORD_TYPE else 0 end) as 18_TEAM,
+        sum(case when TEAM_DATE like '%-19' and a.TEAM_ID is not null then A.RECORD_TYPE else 0 end) as 19_TEAM,
+        sum(case when TEAM_DATE like '%-20' and a.TEAM_ID is not null then A.RECORD_TYPE else 0 end) as 20_TEAM,
+        sum(case when TEAM_DATE like '%-21' and a.TEAM_ID is not null then A.RECORD_TYPE else 0 end) as 21_TEAM,
+        sum(case when TEAM_DATE like '%-22' and a.TEAM_ID is not null then A.RECORD_TYPE else 0 end) as 22_TEAM,
+        sum(case when TEAM_DATE like '%-23' and a.TEAM_ID is not null then A.RECORD_TYPE else 0 end) as 23_TEAM,
+        sum(case when TEAM_DATE like '%-24' and a.TEAM_ID is not null then A.RECORD_TYPE else 0 end) as 24_TEAM,
+        sum(case when TEAM_DATE like '%-25' and a.TEAM_ID is not null then A.RECORD_TYPE else 0 end) as 25_TEAM,
+        sum(case when TEAM_DATE like '%-26' and a.TEAM_ID is not null then A.RECORD_TYPE else 0 end) as 26_TEAM,
+        sum(case when TEAM_DATE like '%-27' and a.TEAM_ID is not null then A.RECORD_TYPE else 0 end) as 27_TEAM,
+        sum(case when TEAM_DATE like '%-28' and a.TEAM_ID is not null then A.RECORD_TYPE else 0 end) as 28_TEAM,
+        sum(case when TEAM_DATE like '%-29' and a.TEAM_ID is not null then A.RECORD_TYPE else 0 end) as 29_TEAM,
+        sum(case when TEAM_DATE like '%-30' and a.TEAM_ID is not null then A.RECORD_TYPE else 0 end) as 30_TEAM,
+        sum(case when TEAM_DATE like '%-31' and a.TEAM_ID is not null then A.RECORD_TYPE else 0 end) as 31_TEAM
+        from tb_attendance_record_info a
+        left join tb_user_info b on a.USER_ID = b.ID
+        left join vm_team_info c on a.TEAM_ID = c.TEAM_ID
+        left join tb_group_info d on b.GROUP_ID = d.ID
+        left join tb_group_info e on d.UPPER_GROUP_ID = e.ID
+        where a.TEAM_DATE like concat ( #{user.queryDate},'%') and b.group_id in (
+        SELECT ID FROM TB_GROUP_INFO where ID = #{user.userGroupId}
+        UNION
+        SELECT ID FROM TB_GROUP_INFO where ID in (
+        select id from (
+        select t1.id,t1.UPPER_GROUP_ID,t2.*,
+        if(find_in_set(UPPER_GROUP_ID, @pids) > 0, @pids := concat(@pids, ',', id), 0) as ischild
+        from (
+        select id ,UPPER_GROUP_ID from tb_group_info t where 1=1 order by UPPER_GROUP_ID, id
+        ) t1,
+        (select @pids := #{user.userGroupId}) t2
+        ) t3 where ischild != 0
+        )
+        )
+        <if test="user.userName != null and user.userName != ''">
+            and a.NAME like concat('%',#{user.userName},'%')
+        </if>
+        group by b.HR_NO ,b.NAME,d.GROUP_NAME ,e.GROUP_NAME,a.TEAM_ID,A.HOURS,c.CUSTOMER_NAME ,c.STATION_NAME ,c.TEAM_NAME
+    </select>
+
+
+</mapper>

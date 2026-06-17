@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chinaunicom.ams.mapper.RoleOptionRelationMapper">
+    <resultMap id="BaseResultMap" type="com.chinaunicom.ams.entity.RoleOptionRelation">
+        <!--
+          WARNING - @mbg.generated
+        -->
+        <result column="id" jdbcType="INTEGER" property="id"/>
+        <result column="role_id" jdbcType="INTEGER" property="roleId"/>
+        <result column="option_id" jdbcType="INTEGER" property="optionId"/>
+    </resultMap>
+
+    <resultMap id="OptionAssignedMap" type="com.chinaunicom.ams.model.OptionRoleAssignedModel">
+        <result column="ID" jdbcType="INTEGER" property="id"/>
+        <result column="PID" jdbcType="INTEGER" property="parentId"/>
+        <result column="NAME" jdbcType="VARCHAR" property="name"/>
+        <result column="CHECKED" jdbcType="INTEGER" property="checked"/>
+    </resultMap>
+    <resultMap id="LoginOptionMap" type="com.chinaunicom.ams.model.LoginOptionModel">
+        <result column="ID" jdbcType="INTEGER" property="id"/>
+        <result column="PID" jdbcType="INTEGER" property="parentId"/>
+        <result column="NAME" jdbcType="VARCHAR" property="name"/>
+        <result column="ICON" jdbcType="VARCHAR" property="icon"/>
+        <result column="COMPONENT" jdbcType="VARCHAR" property="component"/>
+        <result column="URL" jdbcType="VARCHAR" property="path"/>
+        <result column="HIDE" jdbcType="INTEGER" property="hideInMenu"/>
+    </resultMap>
+    <delete id="deleteByRoleId">
+        DELETE
+        FROM TB_ROLE_OPTION_RELATION
+        where role_id = #{roleId}
+    </delete>
+    <select id="queryOptionAssignedList" resultMap="OptionAssignedMap">
+        SELECT O.ID,
+               O.PARENT_LEVEL_ID                               AS PID,
+               O.DETAIL                                        AS NAME,
+               (CASE WHEN R.ROLE_ID IS NULL THEN 0 ELSE 1 END) AS CHECKED
+        FROM TB_OPTION_INFO O
+                 LEFT JOIN TB_ROLE_OPTION_RELATION R ON R.OPTION_ID = O.ID
+        WHERE R.role_id = #{roleId}
+          AND HIDE = 0
+          AND LENGTH(DETAIL) > 0
+    </select>
+
+    <select id="selectUserOptions" resultMap="LoginOptionMap">
+        SELECT O.ID,
+               O.URL,
+               O.COMPONENT,
+               O.ICON,
+               O.PARENT_LEVEL_ID                        AS PID,
+               O.DETAIL                                 AS NAME,
+               (CASE WHEN O.HIDE = 1 THEN 1 ELSE 0 END) AS HIDE
+        FROM TB_OPTION_INFO O
+                 LEFT JOIN TB_ROLE_OPTION_RELATION OTR ON O.ID = OTR.OPTION_ID
+                 LEFT JOIN TB_USER_ROLE_RELATION UTR ON OTR.ROLE_ID = UTR.ROLE_ID
+        WHERE UTR.USER_ID = #{userId}
+        ORDER BY O.ID ASC
+    </select>
+    <select id="selectOptionsByPId" resultMap="LoginOptionMap">
+        SELECT O.ID,
+               O.URL,
+               O.COMPONENT,
+               O.ICON,
+               O.PARENT_LEVEL_ID                        AS PID,
+               O.DETAIL                                 AS NAME,
+               (CASE WHEN O.HIDE = 1 THEN 1 ELSE 0 END) AS HIDE
+        FROM TB_OPTION_INFO O
+        WHERE PARENT_LEVEL_ID = #{pId}
+    </select>
+
+    <select id="selectOptionByRoleId" parameterType="integer" resultMap="BaseResultMap">
+        SELECT * FROM TB_ROLE_OPTION_RELATION WHERE 1=1
+        <if test="roleId != null">
+            and ROLE_ID = #{roleId}
+        </if>
+    </select>
+    <select id="selectOptionById" resultMap="LoginOptionMap">
+        SELECT O.ID,
+               O.URL,
+               O.COMPONENT,
+               O.ICON,
+               O.PARENT_LEVEL_ID                        AS PID,
+               O.DETAIL                                 AS NAME,
+               (CASE WHEN O.HIDE = 1 THEN 1 ELSE 0 END) AS HIDE
+        FROM TB_OPTION_INFO O
+        WHERE ID = #{id}
+    </select>
+    <insert id="insertBatch" parameterType="list">
+        INSERT into TB_ROLE_OPTION_RELATION (ROLE_ID, OPTION_ID) values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.roleId},#{item.optionId} )
+        </foreach>
+    </insert>
+</mapper>

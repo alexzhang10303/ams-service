@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chinaunicom.ams.mapper.RoleMapper">
+    <resultMap id="BaseResultMap" type="com.chinaunicom.ams.entity.Role">
+        <!--
+          WARNING - @mbg.generated
+        -->
+        <result column="id" jdbcType="INTEGER" property="id"/>
+        <result column="role_name" jdbcType="VARCHAR" property="roleName"/>
+    </resultMap>
+
+    <resultMap id="RoleModelMap" type="com.chinaunicom.ams.model.RoleModel" extends="BaseResultMap">
+        <result column="OPTION_NAME" jdbcType="VARCHAR" property="optionName"/>
+    </resultMap>
+    <select id="queryRoleList" resultMap="RoleModelMap">
+        SELECT id, role_name FROM TB_ROLE
+    </select>
+</mapper>

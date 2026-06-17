@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chinaunicom.ams.mapper.CustomerInfoMapper">
+    <resultMap id="BaseResultMap" type="com.chinaunicom.ams.entity.CustomerInfo">
+        <!--
+          WARNING - @mbg.generated
+        -->
+        <id column="ID" jdbcType="DECIMAL" property="id"/>
+        <result column="CUSTOMER_NAME" jdbcType="OTHER" property="customerName"/>
+        <result column="GROUP_ID" jdbcType="DECIMAL" property="groupId"/>
+        <result column="REMARK" jdbcType="OTHER" property="remark"/>
+        <result column="LONGITUDE" jdbcType="DECIMAL" property="longitude"/>
+        <result column="LATITUDE" jdbcType="DECIMAL" property="latitude"/>
+        <result column="CREATE_DATE" jdbcType="TIMESTAMP" property="createDate"/>
+        <result column="CREATE_USER_ID" jdbcType="DECIMAL" property="createUserId"/>
+    </resultMap>
+
+    <resultMap id="PageMap" type="com.chinaunicom.ams.model.CustomerModel" extends="BaseResultMap">
+        <result column="ROW_NUM" jdbcType="DECIMAL" property="rowNum"/>
+        <result column="GROUP_NAME" jdbcType="OTHER" property="groupName"/>
+    </resultMap>
+
+
+    <select id="selectByCondition" resultMap="BaseResultMap">
+        select ID,CUSTOMER_NAME,GROUP_ID,REMARK,LONGITUDE,LATITUDE,CREATE_DATE,CREATE_USER_ID
+        from tb_customer_info where 1=1
+        <if test="customer.customerName != null and customer.customerName != ''">
+            and customer_name like concat ('%', #{customer.customerName} ,'%')
+        </if>
+    </select>
+
+    <select id="selectByGroupId" resultMap="BaseResultMap">
+        select * from tb_customer_info where 1=1
+        <if test="groupId != null">
+            AND GROUP_ID = #{groupId}
+        </if>
+        ORDER BY id
+    </select>
+
+    <select id="listCustomerInfo" resultMap="PageMap">
+        select @rownum:=@rownum+1 AS ROW_NUM,DT.*
+        FROM (SELECT @rownum:=( case when #{customer.page} > 1 then #{customer.page}-1 else 0 end) * (case when #{customer.pageSize}>0 then #{customer.pageSize} else 0 end)) r,
+        (select a.ID,a.CUSTOMER_NAME,a.GROUP_ID,a.REMARK,a.LONGITUDE,a.LATITUDE,a.CREATE_DATE,a.CREATE_USER_ID,b.GROUP_NAME
+        from tb_customer_info a
+        left join tb_group_info b on a.GROUP_ID = b.ID
+        where 1=1
+        <if test="customer.groupId != null">
+            AND a.GROUP_ID = #{customer.groupId}
+        </if>
+        <if test="customer.currentGroupId != null and customer.groupId == null">
+            AND a.GROUP_ID in (
+            SELECT ID FROM TB_GROUP_INFO where ID = #{customer.currentGroupId}
+            UNION
+            SELECT ID FROM TB_GROUP_INFO where ID in (
+            select id from (
+            select t1.id,t1.UPPER_GROUP_ID,t2.*,
+            if(find_in_set(UPPER_GROUP_ID, @pids) > 0, @pids := concat(@pids, ',', id), 0) as ischild
+            from (
+            select id ,UPPER_GROUP_ID from tb_group_info t where 1=1 order by UPPER_GROUP_ID, id
+            ) t1,
+            (select @pids := #{customer.currentGroupId}) t2
+            ) t3 where ischild != 0
+            )
+            )
+        </if>
+        <if test="customer.customerName != null and customer.customerName != ''">
+            and a.customer_name like concat ('%', #{customer.customerName} ,'%')
+        </if>
+        ) DT
+    </select>
+
+</mapper>

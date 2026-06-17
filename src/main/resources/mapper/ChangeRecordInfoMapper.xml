@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chinaunicom.ams.mapper.ChangeRecordInfoMapper">
+  <resultMap id="BaseResultMap" type="com.chinaunicom.ams.entity.ChangeRecordInfo">
+    <!--
+      WARNING - @mbg.generated
+    -->
+    <id column="ID" jdbcType="DECIMAL" property="id" />
+    <result column="LEAVE_RECORD_ID" jdbcType="DECIMAL" property="leaveRecordId" />
+    <result column="ATTENDANCE" jdbcType="DECIMAL" property="attendanceId" />
+    <result column="REPLACE_USER_ID" jdbcType="DECIMAL" property="replaceUserId" />
+    <result column="HOURS" jdbcType="DECIMAL" property="hours" />
+    <result column="CREATE_DATE" jdbcType="TIMESTAMP" property="createDate" />
+    <result column="STATUS" jdbcType="DECIMAL" property="status" />
+  </resultMap>
+
+  <select id="selectByLeaveRecordId" parameterType="long" resultMap="BaseResultMap">
+    SELECT * FROM TB_CHANGE_RECORD_INFO WHERE LEAVE_RECORD_ID = #{leaveRecordId}
+  </select>
+  <update id="updateOldAttendanceById" parameterType="long">
+    update tb_attendance_record_info set status = 3 where id = #{changeId}
+  </update>
+  <update id="updateStatusByLeaveId" parameterType="long">
+    update TB_CHANGE_RECORD_INFO set status = #{change.status} WHERE LEAVE_RECORD_ID = #{change.leaveRecordId}
+  </update>
+</mapper>

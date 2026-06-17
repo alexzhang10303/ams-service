@@ -1,0 +1,1 @@
+(window.webpackJsonp=window.webpackJsonp||[]).push([[6],{bx7e:function(i,a,n){"use strict";n.r(a);var t=n("nKUr"),l=n.n(t),d=n("q1tI"),o=n.n(d),s=function(c){var E=c.children;return console.log(c),Object(t.jsx)("div",{children:Object(t.jsx)("div",{className:"page-box",children:E})})};a.default=s}}]);

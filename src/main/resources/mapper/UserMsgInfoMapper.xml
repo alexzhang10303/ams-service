@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chinaunicom.ams.mapper.UserMsgInfoMapper">
+    <resultMap id="BaseResultMap" type="com.chinaunicom.ams.entity.UserMsgInfo">
+        <!--
+          WARNING - @mbg.generated
+        -->
+        <id column="ID" jdbcType="DECIMAL" property="id"/>
+        <result column="USER_ID" jdbcType="DECIMAL" property="userId"/>
+        <result column="MSG_TYPE" jdbcType="DECIMAL" property="msgType"/>
+        <result column="TITLE" jdbcType="OTHER" property="title"/>
+        <result column="TEXT" jdbcType="OTHER" property="text"/>
+        <result column="RELATED" jdbcType="OTHER" property="related"/>
+        <result column="CREATE_DATE" jdbcType="TIMESTAMP" property="createDate"/>
+        <result column="CREATE_USER_ID" jdbcType="DECIMAL" property="createUserId"/>
+        <result column="STATUS" jdbcType="DECIMAL" property="status"/>
+        <result column="SEND_DATE" jdbcType="TIMESTAMP" property="sendDate"/>
+        <result column="SEND_RESULT" jdbcType="DECIMAL" property="sendResult"/>
+    </resultMap>
+    <resultMap id="MsgMap" type="com.chinaunicom.ams.model.UserMsgModel" extends="BaseResultMap">
+        <result column="MSG_TYPE_DESC" jdbcType="OTHER" property="msgTypeDesc"/>
+        <result column="STATUS_DESC" jdbcType="OTHER" property="statusDesc"/>
+        <result column="NAME" jdbcType="OTHER" property="name"/>
+        <result column="MOBILE_OS" jdbcType="OTHER" property="osType"/>
+        <result column="DEVICE_NO" jdbcType="OTHER" property="deviceNo"/>
+        <result column="MSG_ID" jdbcType="OTHER" property="msgId"/>
+    </resultMap>
+
+    <select id="selectByCondition" resultMap="MsgMap">
+        SELECT ID,USER_ID,MSG_TYPE,TITLE,TEXT,RELATED,STATUS,SEND_DATE,
+        (CASE WHEN MSG_TYPE =2 THEN '考勤确认' WHEN MSG_TYPE = 3 THEN '排班确认' WHEN MSG_TYPE = 4 THEN '请假通知' WHEN MSG_TYPE = 5 THEN '审批' WHEN MSG_TYPE = 6 THEN '考勤抽查' ELSE '其他' END )
+        AS MSG_TYPE_DESC,
+        (CASE WHEN STATUS =3 THEN '作废' WHEN STATUS = 1 THEN '未发送' WHEN STATUS = 2 THEN '已发送' WHEN STATUS = 4 THEN '已确认' ELSE '待下发' END )
+        AS STATUS_DESC
+        FROM TB_USER_MSG_INFO WHERE 1=1 AND STATUS = 2
+        <if test="user.userId != null">
+            AND USER_ID = #{user.userId}
+        </if>
+        ORDER BY CREATE_DATE DESC
+    </select>
+    <select id="selectNoticeUserListByLeaveId" resultType="long">
+        select DISTINCT USER_ID from TB_USER_MSG_INFO WHERE CONVERT(RELATED,UNSIGNED) = #{leaveRecordId} and msg_type = #{type}
+    </select>
+    <select id="selectUnConfirmBatchNoByType" parameterType="long" resultType="string">
+        SELECT DISTINCT A.RELATED,A.MSG_TYPE
+        FROM
+            (
+                SELECT DISTINCT A.USER_ID ,B.MSG_TYPE,B.RELATED
+                FROM TB_ATTENDANCE_RECORD_INFO A
+                         LEFT JOIN TB_USER_MSG_INFO B ON trim(B.RELATED) = trim(A.ATTENDANCE_BATCH_NO) AND B.STATUS = 2
+                    AND A.ATTENDANCE_CONFIRM_STATUS = 2
+                WHERE A.USER_ID = #{userId} AND B.MSG_TYPE = #{type} AND B.RELATED IS NOT NULL
+                UNION
+                SELECT DISTINCT A.USER_ID ,B.MSG_TYPE,B.RELATED
+                FROM TB_ATTENDANCE_RECORD_INFO A
+                         LEFT JOIN TB_USER_MSG_INFO B ON trim(B.RELATED) = trim(A.TEAM_BATCH_NO) AND B.STATUS = 2 AND A.TEAM_CONFIRM_STATUS = 2
+                WHERE A.USER_ID = #{userId} AND B.MSG_TYPE = #{type} AND B.RELATED IS NOT NULL
+            ) A
+        WHERE 1=1 LIMIT 1;
+    </select>
+    <select id="selectByLeaveRecordId" parameterType="long" resultMap="MsgMap">
+        SELECT A.*,B.name
+        FROM TB_USER_MSG_INFO a
+        left join tb_user_info b on a.user_id = b.id
+        WHERE CONVERT(a.RELATED,UNSIGNED) = #{leaveRecordId} and a.msg_type = 4
+    </select>
+    <select id="selectUnConfirmCount" parameterType="long" resultType="long">
+        select  count(distinct B.RELATED)
+        from TB_USER_MSG_INFO b
+        where USER_ID = #{userId} and b.MSG_TYPE = #{type} and b.RELATED is not null and b.STATUS = 2
+        <if test="type == 2">
+            AND trim(B.RELATED) in (select distinct trim(ATTENDANCE_BATCH_NO) from TB_ATTENDANCE_RECORD_INFO where ATTENDANCE_CONFIRM_STATUS = 2)
+        </if>
+        <if test="type == 3">
+            and trim(b.RELATED) in (select distinct trim(TEAM_BATCH_NO) from TB_ATTENDANCE_RECORD_INFO where TEAM_CONFIRM_STATUS = 2)
+        </if>
+    </select>
+
+    <insert id="insertBatch" parameterType="java.util.List">
+        INSERT into TB_USER_MSG_INFO (USER_ID, MSG_TYPE, TITLE, TEXT, RELATED, CREATE_DATE, CREATE_USER_ID, STATUS,SEND_DATE)
+        VALUES
+        <foreach collection="list" item="user" index= "index" separator=",">
+            (
+            #{user.userId},#{user.msgType},#{user.title},#{user.text},#{user.related},#{user.createDate},#{user.createUserId},#{user.status},#{user.sendDate}
+            )
+        </foreach>
+    </insert>
+
+    <update id="updateConfirmStatus" >
+        UPDATE TB_USER_MSG_INFO SET STATUS = #{status} where USER_ID = #{userId} AND (
+        <foreach collection="list" separator="or" item="item" index="index">
+            RELATED = #{item}
+        </foreach>
+        )
+    </update>
+    <update id="updateRandomStatus" >
+        UPDATE TB_USER_MSG_INFO SET STATUS = #{status} where USER_ID = #{userId} AND
+        RELATED = #{randomId} AND MSG_TYPE = 6 AND STATUS = 2
+    </update>
+    <select id="selectUnProcessMsg" resultMap="MsgMap">
+        select A.*,
+               B.MOBILE_OS,
+               b.DEVICE_NO,
+               B.MSG_ID,
+               (CASE
+                    WHEN A.MSG_TYPE = 2 THEN '考勤确认'
+                    WHEN A.MSG_TYPE = 3 THEN '排班确认'
+                    WHEN A.MSG_TYPE = 4 THEN '请假通知'
+                    WHEN A.MSG_TYPE = 5 THEN '审批'
+                    WHEN A.MSG_TYPE = 6 THEN '考勤抽查'
+                    ELSE '其他' END)
+                   AS MSG_TYPE_DESC
+        from TB_USER_MSG_INFO A
+                 left join tb_user_app_login_info b on a.user_id = b.user_id
+        where A.status = 1
+    </select>
+    <select id="selectUnSendMsg" resultMap="MsgMap">
+        select A.*,
+        B.MOBILE_OS,
+        b.DEVICE_NO,
+        B.MSG_ID,
+        (CASE
+        WHEN A.MSG_TYPE = 2 THEN '考勤确认'
+        WHEN A.MSG_TYPE = 3 THEN '排班确认'
+        WHEN A.MSG_TYPE = 4 THEN '请假通知'
+        WHEN A.MSG_TYPE = 5 THEN '审批'
+        WHEN A.MSG_TYPE = 6 THEN '考勤抽查'
+        ELSE '其他' END)
+        AS MSG_TYPE_DESC
+        from TB_USER_MSG_INFO A
+        left join tb_user_app_login_info b on a.user_id = b.user_id
+        where A.status = 2 and a.SEND_DATE is null and b.MSG_ID is not null
+        order by a.CREATE_DATE asc limit 200
+    </select>
+    <select id="selectDefaultUserToNotice" resultMap="BaseResultMap">
+        select a.ID AS USER_ID
+        from tb_user_info a
+        where a.HR_LEVEL = #{level} and a.GROUP_ID in (
+        SELECT ID FROM TB_GROUP_INFO where ID = #{groupId}
+        UNION
+        SELECT ID FROM TB_GROUP_INFO where ID in (
+        select id from (
+        select t1.id,t1.UPPER_GROUP_ID,t2.*,
+        if(find_in_set(UPPER_GROUP_ID, @pids) > 0, @pids := concat(@pids, ',', id), 0) as ischild
+        from (
+        select id ,UPPER_GROUP_ID from tb_group_info t where 1=1 order by UPPER_GROUP_ID, id
+        ) t1,
+        (select @pids := #{groupId}) t2
+        ) t3 where ischild != 0
+        )
+        )
+    </select>
+</mapper>

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chinaunicom.ams.mapper.TeamInfoMapper">
+    <resultMap id="BaseResultMap" type="com.chinaunicom.ams.entity.TeamInfo">
+        <!--
+          WARNING - @mbg.generated
+        -->
+        <id column="ID" jdbcType="DECIMAL" property="id"/>
+        <result column="TEAM_NAME" jdbcType="OTHER" property="teamName"/>
+        <result column="STATION_ID" jdbcType="DECIMAL" property="stationId"/>
+        <result column="REMARK" jdbcType="OTHER" property="remark"/>
+        <result column="START_TIME" jdbcType="TIME" property="startTime"/>
+        <result column="END_TIME" jdbcType="TIME" property="endTime"/>
+        <result column="CREATE_DATE" jdbcType="TIMESTAMP" property="createDate"/>
+        <result column="CREATE_USER_ID" jdbcType="DECIMAL" property="createUserId"/>
+        <result column="HOURS" jdbcType="DECIMAL" property="hours"/>
+        <result column="IS_CHECK" jdbcType="DECIMAL" property="isCheck"/>
+    </resultMap>
+
+    <resultMap id="PageMap" type="com.chinaunicom.ams.model.TeamInfoModel" extends="BaseResultMap">
+        <result column="ROW_NUM" jdbcType="DECIMAL" property="rowNum"/>
+        <result column="CUSTOMER_ID" jdbcType="DECIMAL" property="customerId"/>
+        <result column="CUSTOMER_NAME" jdbcType="OTHER" property="customerName"/>
+        <result column="STATION_NAME" jdbcType="OTHER" property="stationName"/>
+        <result column="TEAM_ID" jdbcType="DECIMAL" property="teamId"/>
+        <result column="GROUP_ID" jdbcType="DECIMAL" property="groupId"/>
+        <result column="GROUP_NAME" jdbcType="OTHER" property="groupName"/>
+    </resultMap>
+    <delete id="deleteAttendanceInfo">
+        DELETE from tb_attendance_record_info
+        where 1=1 and TEAM_DATE >= now()
+        <if test="attendance.teamId != null">
+            AND TEAM_ID = #{attendance.teamId}
+        </if>
+        <if test="attendance.teamDateStr != null and attendance.teamDateStr != ''">
+            and TEAM_DATE = STR_TO_DATE(#{attendance.teamDateStr},'%Y-%m-%d')
+        </if>
+        <if test="attendance.userId != null">
+            AND USER_ID = #{attendance.userId}
+        </if>
+    </delete>
+    <select id="selectIsUsedByShift" resultType="long">
+        select count(id) from tb_attendance_record_info where team_id = #{teamId}
+    </select>
+    <select id="selectByCondition" resultMap="PageMap">
+       select v.CUSTOMER_ID,v.CUSTOMER_NAME,v.STATION_ID,v.STATION_NAME,v.TEAM_ID as ID,
+        v.TEAM_NAME,V.GROUP_ID,V.GROUP_NAME,v.START_TIME,v.END_TIME,t.REMARK,T.HOURS
+        from vm_team_info v
+        left join tb_team_info t on v.team_id = t.id
+        where 1=1
+        <if test="team.stationId != null">
+            AND v.STATION_ID = #{team.stationId}
+        </if>
+        <if test="team.customerId != null">
+            AND v.CUSTOMER_ID = #{team.customerId}
+        </if>
+    </select>
+    <select id="listTeamInfo" resultMap="PageMap">
+        select @rownum:=@rownum+1 AS ROW_NUM,DT.*
+        FROM (SELECT @rownum:=( case when #{team.page} > 1 then #{team.page}-1 else 0 end) * (case when #{team.pageSize}>0 then #{team.pageSize} else 0 end)) r,
+        (select v.CUSTOMER_ID,v.CUSTOMER_NAME,v.STATION_ID,v.STATION_NAME,v.TEAM_ID as
+        ID,v.TEAM_NAME,V.GROUP_ID,V.GROUP_NAME,v.START_TIME,v.END_TIME,t.REMARK,T.HOURS,T.IS_CHECK
+        from vm_team_info v left join tb_team_info t on v.team_id = t.id
+        where 1=1
+        <if test="team.groupId">
+            AND V.GROUP_ID in (
+            SELECT ID FROM TB_GROUP_INFO where ID = #{team.groupId}
+            UNION
+            SELECT ID FROM TB_GROUP_INFO where ID in (
+            select id from (
+            select t1.id,t1.UPPER_GROUP_ID,t2.*,
+            if(find_in_set(UPPER_GROUP_ID, @pids) > 0, @pids := concat(@pids, ',', id), 0) as ischild
+            from (
+            select id ,UPPER_GROUP_ID from tb_group_info t where 1=1 order by UPPER_GROUP_ID, id
+            ) t1,
+            (select @pids := #{team.groupId}) t2
+            ) t3 where ischild != 0
+            )
+            )
+        </if>
+        <if test="team.stationId != null">
+            AND v.STATION_ID = #{team.stationId}
+        </if>
+        <if test="team.customerId != null">
+            AND v.CUSTOMER_ID = #{team.customerId}
+        </if>) DT
+    </select>
+    <select id="selectTeamInfo" resultMap="PageMap">
+        select t.* from tb_team_info t,tb_station_info s,tb_customer_info c
+        where t.station_id = s.id and s.customer_id = c.id
+        and t.team_name = #{team.teamName}
+        and s.station_name = #{team.stationName}
+        and c.customer_name = #{team.customerName}
+    </select>
+
+    <select id="selectByStationId" resultMap="BaseResultMap">
+        select * from tb_team_info where 1=1
+        <if test="stationId != null">
+            AND station_id = #{stationId}
+        </if>
+    </select>
+</mapper>

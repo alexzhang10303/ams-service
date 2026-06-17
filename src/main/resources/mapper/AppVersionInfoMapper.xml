@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chinaunicom.ams.mapper.AppVersionInfoMapper">
+  <resultMap id="BaseResultMap" type="com.chinaunicom.ams.entity.AppVersionInfo">
+    <!--
+      WARNING - @mbg.generated
+    -->
+    <id column="ID" jdbcType="DECIMAL" property="id" />
+    <result column="OS_TYPE" jdbcType="DECIMAL" property="osType" />
+    <result column="VERSION" jdbcType="OTHER" property="version" />
+    <result column="BUILD" jdbcType="DECIMAL" property="build" />
+    <result column="URL" jdbcType="OTHER" property="url" />
+    <result column="CREATE_DATE" jdbcType="TIMESTAMP" property="createDate" />
+    <result column="IS_COMPEL_UPDATE" jdbcType="DECIMAL" property="isCompelUpdate" />
+  </resultMap>
+
+  <select id="queryNewBuild" parameterType="long" resultMap="BaseResultMap">
+    select * from tb_app_version_info where os_type = #{osType} order by create_date desc limit 1
+  </select>
+</mapper>

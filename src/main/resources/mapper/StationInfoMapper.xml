@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chinaunicom.ams.mapper.StationInfoMapper">
+  <resultMap id="BaseResultMap" type="com.chinaunicom.ams.entity.StationInfo">
+    <!--
+      WARNING - @mbg.generated
+    -->
+    <id column="ID" jdbcType="DECIMAL" property="id" />
+    <result column="STATION_NAME" jdbcType="OTHER" property="stationName" />
+    <result column="CUSTOMER_ID" jdbcType="DECIMAL" property="customerId" />
+    <result column="REMARK" jdbcType="OTHER" property="remark" />
+    <result column="LONGITUDE" jdbcType="DECIMAL" property="longitude" />
+    <result column="LATITUDE" jdbcType="DECIMAL" property="latitude" />
+    <result column="CREATE_DATE" jdbcType="TIMESTAMP" property="createDate" />
+    <result column="CREATE_USER_ID" jdbcType="DECIMAL" property="createUserId" />
+  </resultMap>
+
+  <resultMap id="PageMap" type="com.chinaunicom.ams.model.StationInfoModel" extends="BaseResultMap">
+    <result column="ROW_NUM" jdbcType="DECIMAL" property="rowNum"/>
+    <result column="CUSTOMER_NAME" jdbcType="OTHER" property="customerName" />
+  </resultMap>
+
+  <select id="listStationInfo" resultMap="PageMap">
+    select @rownum:=@rownum+1 AS ROW_NUM,DT.*
+    FROM (SELECT @rownum:=( case when #{stationModel.page} > 1 then #{stationModel.page}-1 else 0 end) * (case when #{stationModel.pageSize}>0 then #{stationModel.pageSize} else 0 end)) r,
+    (select a.ID,a.STATION_NAME,a.CUSTOMER_ID,a.REMARK,
+    a.LONGITUDE,a.LATITUDE,a.CREATE_DATE,a.CREATE_USER_ID,b.CUSTOMER_NAME
+    from tb_station_info A
+    left join tb_customer_info b on a.customer_id = b.id
+    where 1=1
+    <if test="stationModel.groupId != null">
+      AND b.GROUP_ID in (
+      SELECT ID FROM TB_GROUP_INFO where ID = #{stationModel.groupId}
+      UNION
+      SELECT ID FROM TB_GROUP_INFO where ID in (
+      select id from (
+      select t1.id,t1.UPPER_GROUP_ID,t2.*,
+      if(find_in_set(UPPER_GROUP_ID, @pids) > 0, @pids := concat(@pids, ',', id), 0) as ischild
+      from (
+      select id ,UPPER_GROUP_ID from tb_group_info t where 1=1 order by UPPER_GROUP_ID, id
+      ) t1,
+      (select @pids := #{stationModel.groupId}) t2
+      ) t3 where ischild != 0
+      )
+      )
+    </if>
+    <if test="stationModel.customerId != null">
+      AND A.CUSTOMER_ID = #{stationModel.customerId}
+    </if>
+    <if test="stationModel.stationName != null and stationModel.stationName != ''">
+      and A.station_name like concat ('%', #{stationModel.stationName} ,'%')
+    </if>
+    ) DT
+  </select>
+
+  <select id="selectByCondition" resultMap="PageMap">
+    select @rownum:=@rownum+1 AS ROW_NUM,DT.*
+    FROM (SELECT @rownum:=( case when #{station.page} > 1 then #{station.page}-1 else 0 end) * (case when #{station.pageSize}>0 then #{station.pageSize} else 0 end)) r,
+    (select ID,STATION_NAME,CUSTOMER_ID,
+    REMARK,LONGITUDE,LATITUDE,CREATE_DATE,CREATE_USER_ID from tb_station_info where 1=1
+    <if test="station.stationName != null and station.stationName != ''">
+      and station_name like concat ('%', #{station.stationName} ,'%')
+    </if>) DT
+  </select>
+
+  <select id="selectByCustomerId" resultMap="BaseResultMap">
+    select * from tb_station_info where 1=1
+    <if test="customerId != null">
+      AND CUSTOMER_ID = #{customerId}
+    </if>
+  </select>
+
+  <select id="selectIsUsedByTeam" resultType="long" parameterType="long">
+    select count(*) from tb_team_info where station_id = #{id}
+  </select>
+</mapper>

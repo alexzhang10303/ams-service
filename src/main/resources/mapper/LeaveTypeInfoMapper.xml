@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chinaunicom.ams.mapper.LeaveTypeInfoMapper">
+  <resultMap id="BaseResultMap" type="com.chinaunicom.ams.entity.LeaveTypeInfo">
+    <!--
+      WARNING - @mbg.generated
+    -->
+    <id column="ID" jdbcType="DECIMAL" property="id" />
+    <result column="LEAVE_TYPE" jdbcType="OTHER" property="leaveType" />
+  </resultMap>
+</mapper>

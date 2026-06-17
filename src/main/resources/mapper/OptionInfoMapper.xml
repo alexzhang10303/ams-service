@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chinaunicom.ams.mapper.OptionInfoMapper">
+    <resultMap id="BaseResultMap" type="com.chinaunicom.ams.entity.OptionInfo">
+        <!--
+          WARNING - @mbg.generated
+        -->
+        <id column="ID" jdbcType="INTEGER" property="id"/>
+        <result column="LEVEL_STEP" jdbcType="INTEGER" property="levelStep"/>
+        <result column="DETAIL" jdbcType="VARCHAR" property="detail"/>
+        <result column="URL" jdbcType="VARCHAR" property="url"/>
+        <result column="PARENT_LEVEL_ID" jdbcType="INTEGER" property="parentLevelId"/>
+        <result column="HIDE" jdbcType="INTEGER" property="hide"/>
+        <result column="ICON" jdbcType="VARCHAR" property="icon"/>
+        <result column="CODE" jdbcType="VARCHAR" property="code"/>
+        <result column="COMPONENT" jdbcType="VARCHAR" property="component"/>
+    </resultMap>
+    <resultMap id="Map" type="com.chinaunicom.ams.model.OptionModel">
+        <result column="ID" jdbcType="INTEGER" property="id"/>
+        <result column="ID" jdbcType="INTEGER" property="key"/>
+        <result column="ID" jdbcType="INTEGER" property="value"/>
+        <result column="PARENT_LEVEL_ID" jdbcType="INTEGER" property="parentId"/>
+        <result column="DETAIL" jdbcType="VARCHAR" property="title"/>
+    </resultMap>
+    <sql id="Base_Column_List">
+        <!--
+          WARNING - @mbg.generated
+        -->
+        ID, LEVEL_STEP, DETAIL, URL, PARENT_LEVEL_ID, HIDE, ICON, COMPONENT, CODE
+    </sql>
+
+    <select id="queryOptionList" resultMap="Map" resultType="list">
+        SELECT ID, DETAIL, PARENT_LEVEL_ID
+        FROM TB_OPTION_INFO
+        WHERE HIDE = 0
+          AND LENGTH(DETAIL) > 0
+    </select>
+</mapper>

@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chinaunicom.ams.mapper.AnnualLeaveInfoMapper">
+    <resultMap id="BaseResultMap" type="com.chinaunicom.ams.entity.AnnualLeaveInfo">
+        <!--
+          WARNING - @mbg.generated
+        -->
+        <id column="ID" jdbcType="DECIMAL" property="id"/>
+        <result column="USER_ID" jdbcType="DECIMAL" property="userId"/>
+        <result column="YEAR" jdbcType="OTHER" property="year"/>
+        <result column="ANNUAL_LEAVE" jdbcType="DECIMAL" property="annualLeave"/>
+        <result column="USED_COUNT" jdbcType="DECIMAL" property="usedCount"/>
+        <result column="CREATE_DATE" jdbcType="TIMESTAMP" property="createDate"/>
+        <result column="STATUS" jdbcType="DECIMAL" property="status"/>
+        <result column="EXPIRING_DATE" jdbcType="DATE" property="expiringDate"/>
+    </resultMap>
+    <resultMap id="AnnualMap" type="com.chinaunicom.ams.model.AnnualLeaveModel" extends="BaseResultMap">
+        <result column="ROW_NUM" jdbcType="DECIMAL" property="rowNum"/>
+        <result column="USER_ID" jdbcType="DECIMAL" property="userId"/>
+        <result column="HR_NO" jdbcType="OTHER" property="hrNo"/>
+        <result column="USER_NAME" jdbcType="OTHER" property="userName"/>
+        <result column="HR_LEVEL" jdbcType="OTHER" property="hrLevel"/>
+        <result column="GROUP_NAME" jdbcType="OTHER" property="groupName"/>
+        <result column="GROUP_ID" jdbcType="DECIMAL" property="groupId"/>
+        <result column="ID_CARD" jdbcType="OTHER" property="idCard"/>
+    </resultMap>
+
+
+    <select id="selectByUserIdAndYear" resultMap="BaseResultMap">
+        select a.ID                                                                as user_id,
+               b.id,
+               #{user.year}                                                        as year,
+               B.EXPIRING_DATE,
+               (case when b.ANNUAL_LEAVE is null then 0 else b.ANNUAL_LEAVE end)   as ANNUAL_LEAVE,
+               (case when b.USED_COUNT is null then 0 else b.USED_COUNT end)       as USED_COUNT,
+               (case when b.CREATE_DATE is null then now() else b.CREATE_DATE end) as CREATE_DATE,
+               (case when b.STATUS is null then 1 else b.STATUS end)               as STATUS
+        from tb_user_info a
+                 left join tb_annual_leave_info b on b.user_id = a.ID and b.`YEAR` = #{user.year}
+        where a.ID = #{user.userId}
+          and a.group_id in (
+            SELECT ID
+            FROM TB_GROUP_INFO
+            where ID = #{groupId}
+            UNION
+            SELECT ID
+            FROM TB_GROUP_INFO
+            where ID in (
+                select id
+                from (
+                         select t1.id,
+                                t1.UPPER_GROUP_ID,
+                                t2.*,
+                                if(find_in_set(UPPER_GROUP_ID, @pids) > 0, @pids := concat(@pids, ',', id),
+                                   0) as ischild
+                         from (
+                                  select id, UPPER_GROUP_ID from tb_group_info t where 1 = 1 order by UPPER_GROUP_ID, id
+                              ) t1,
+                              (select @pids := #{groupId}) t2
+                     ) t3
+                where ischild != 0
+            )
+        )
+    </select>
+
+    <insert id="insertBatch" parameterType="list">
+        INSERT into tb_annual_leave_info (USER_ID, YEAR, ANNUAL_LEAVE, USED_COUNT, CREATE_DATE, STATUS,expiring_date )
+        select
+        s.* FROM
+        (
+        <foreach collection="list" item="annual" separator="union all">
+            SELECT
+            #{annual.userId} as USER_ID,#{annual.year} as YEAR,#{annual.annualLeave} as ANNUAL_LEAVE,#{annual.usedCount}
+            as USED_COUNT,
+            #{annual.createDate} as CREATE_DATE,#{annual.status} as STATUS,#{annual.expiringDate} as expiring_date
+            FROM dual
+        </foreach>
+        ) s
+    </insert>
+
+    <select id="checkByUserIdAndYear" resultType="long">
+        select count(*)
+        from tb_annual_leave_info
+        where USER_ID = #{userId}
+          and `YEAR` = #{year}
+    </select>
+
+    <update id="updateAnnualUsedCount" parameterType="long">
+        update TB_ANNUAL_LEAVE_INFO
+        set USED_COUNT += #{annual.usedCount}
+        where USER_ID = #{annual.userId} and status = 1
+    </update>
+
+    <select id="selectByCondition" resultMap="AnnualMap">
+        select @rownum:=@rownum+1 AS ROW_NUM,DT.*
+        FROM (SELECT @rownum:=( case when #{annual.page} > 1 then #{annual.page}-1 else 0 end) * (case when
+        #{annual.pageSize}>0 then #{annual.pageSize} else 0 end)) r,
+        (
+        SELECT A.ID,B.ID AS USER_ID ,B.NAME AS USER_NAME,B.HR_NO ,B.HR_LEVEL ,B.GROUP_ID,C.GROUP_NAME ,B.ID_CARD
+        ,A.`YEAR` ,A.ANNUAL_LEAVE,A.USED_COUNT ,A.STATUS ,A.EXPIRING_DATE
+        FROM TB_ANNUAL_LEAVE_INFO A
+        LEFT JOIN TB_USER_INFO B ON A.USER_ID = B.ID
+        LEFT JOIN TB_GROUP_INFO C ON B.GROUP_ID = C.ID
+        WHERE 1=1
+        <if test="annual.groupId != null">
+            AND B.GROUP_ID = #{annual.groupId}
+        </if>
+        <if test="annual.status != null">
+            AND A.STATUS = #{annual.status}
+        </if>
+        <if test="annual.year != null and annual.year != ''">
+            AND A.`YEAR` = #{annual.year}
+        </if>
+        <if test="annual.userName != null and annual.userName != ''">
+            and B.NAME like concat ('%', #{annual.userName} ,'%')
+        </if>
+        <if test="annual.hrNo != null and annual.hrNo != ''">
+            and B.HR_NO like concat ('%',#{annual.hrNo} ,'%')
+        </if>
+        AND C.ID in (
+        SELECT ID FROM TB_GROUP_INFO where ID = #{annual.groupId}
+        UNION
+        SELECT ID FROM TB_GROUP_INFO where ID in (
+        select id from (
+        select t1.id,t1.UPPER_GROUP_ID,t2.*,
+        if(find_in_set(UPPER_GROUP_ID, @pids) > 0, @pids := concat(@pids, ',', id), 0) as ischild
+        from (
+        select id ,UPPER_GROUP_ID from tb_group_info t where 1=1 order by UPPER_GROUP_ID, id
+        ) t1,
+        (select @pids := #{annual.groupId}) t2
+        ) t3 where ischild != 0
+        )
+        )
+        ) DT
+    </select>
+</mapper>

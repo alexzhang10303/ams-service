@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE generatorConfiguration
+        PUBLIC "-//mybatis.org//DTD MyBatis Generator Configuration 1.0//EN"
+        "http://mybatis.org/dtd/mybatis-generator-config_1_0.dtd">
+
+<generatorConfiguration>
+    <properties resource="generatorConfig.properties"/>
+    <classPathEntry location="${classPath}"/>
+
+    <context id="Mysql2Tables" targetRuntime="MyBatis3">
+
+        <!-- 生成的Java文件的编码 -->
+        <property name="javaFileEncoding" value="UTF-8"/>
+        <!-- 格式化java代码 -->
+        <property name="javaFormatter" value="org.mybatis.generator.api.dom.DefaultJavaFormatter"/>
+        <!-- 格式化XML代码 -->
+        <property name="xmlFormatter" value="org.mybatis.generator.api.dom.DefaultXmlFormatter"/>
+        <!-- JavaBean 实现 序列化 接口 -->
+        <plugin type="org.mybatis.generator.plugins.SerializablePlugin"/>
+
+        <!-- 这里引入通用Mapper3插件 -->
+        <plugin type="tk.mybatis.mapper.generator.MapperPlugin">
+            <property name="mappers" value="tk.mybatis.mapper.common.BaseMapper"/>
+            <property name="caseSensitive" value="false"/> <!-- caseSensitive默认false，当数据库表名区分大小写时，可以将该属性设置为true -->
+        </plugin>
+
+        <!-- 过滤掉注释
+        <commentGenerator>
+              <property name="suppressAllComments" value="true" />
+              <property name="suppressDate" value="true" />
+        </commentGenerator>
+        -->
+
+        <!-- 数据链接 -->
+        <jdbcConnection driverClass="${driverClass}"
+                        connectionURL="${connectionURL}"
+                        userId="${userId}"
+                        password="${password}">
+        </jdbcConnection>
+
+        <!-- 根据数据库字段长度自动匹配，默认为false：bigdecimal,long,int,short ,为true时始终使用bigdecimal -->
+        <javaTypeResolver>
+            <property name="forceBigDecimals" value="false"/>
+            <property name="useJSR310Types" value="true"/>
+        </javaTypeResolver>
+
+        <!-- Entity类的生成 -->
+        <javaModelGenerator targetPackage="${modelPackage}" targetProject="src/main/java">
+            <property name="enableSubPackages" value="false"/>
+            <!-- 是否允许在targetPackage目录下建子目录 -->
+            <property name="trimStrings" value="true"/>
+        </javaModelGenerator>
+
+        <!-- Mapper文件生成 -->
+        <sqlMapGenerator targetPackage="${sqlMapperPackage}" targetProject="src/main/resources">
+            <property name="enableSubPackages" value="true"/>
+            <!-- 是否允许在targetPackage目录下建子目录 -->
+        </sqlMapGenerator>
+
+        <!-- DAO生成 --><!-- 是否允许在targetPackage目录下建子目录 -->
+        <javaClientGenerator type="XMLMAPPER" targetPackage="${daoMapperPackage}" targetProject="src/main/java">
+            <property name="enableSubPackages" value="true"/>
+        </javaClientGenerator>
+
+        <!-- 对应的数据库的哪张表,多个表的话就写多个table
+         -->
+
+        <table tableName="tb_app_version_info" domainObjectName="AppVersionInfo"
+               enableCountByExample="false" enableUpdateByExample="false"
+               enableDeleteByExample="false" enableSelectByExample="false"
+               selectByExampleQueryId="false">
+            <!--如果主键是自增，需要增加下面这行-->
+            <generatedKey column="ID" sqlStatement="mysql" identity="true"/>
+        </table>
+
+
+    </context>
+</generatorConfiguration>

@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chinaunicom.ams.mapper.LeaveRecordInfoMapper">
+    <resultMap id="BaseResultMap" type="com.chinaunicom.ams.entity.LeaveRecordInfo">
+        <!--
+          WARNING - @mbg.generated
+        -->
+        <id column="ID" jdbcType="DECIMAL" property="id"/>
+        <result column="LEAVE_USER_ID" jdbcType="DECIMAL" property="leaveUserId"/>
+        <result column="LEAVE_TYPE_ID" jdbcType="DECIMAL" property="leaveTypeId"/>
+        <result column="LEAVE_REASON" jdbcType="OTHER" property="leaveReason"/>
+        <result column="START_DATE" jdbcType="TIMESTAMP" property="startDate"/>
+        <result column="END_DATE" jdbcType="TIMESTAMP" property="endDate"/>
+        <result column="HOURS" jdbcType="DECIMAL" property="hours"/>
+        <result column="CREATE_DATE" jdbcType="TIMESTAMP" property="createDate"/>
+        <result column="FIRST_APPROVAL_ID" jdbcType="DECIMAL" property="firstApprovalId"/>
+        <result column="FIRST_APPROVAL_DATE" jdbcType="TIMESTAMP" property="firstApprovalDate"/>
+        <result column="FIRST_APPROVAL_STATUS" jdbcType="DECIMAL" property="firstApprovalStatus"/>
+        <result column="FIRST_APPROVAL_REMARK" jdbcType="OTHER" property="firstApprovalRemark"/>
+        <result column="SECOND_APPROVAL_ID" jdbcType="DECIMAL" property="secondApprovalId"/>
+        <result column="SECOND_APPROVAL_DATE" jdbcType="TIMESTAMP" property="secondApprovalDate"/>
+        <result column="SECOND_APPROVAL_STATUS" jdbcType="DECIMAL" property="secondApprovalStatus"/>
+        <result column="SECOND_APPROVAL_REMARK" jdbcType="OTHER" property="secondApprovalRemark"/>
+    </resultMap>
+    <resultMap id="LeaveInfoMap" type="com.chinaunicom.ams.model.LeaveRecordModel" extends="BaseResultMap">
+        <result column="ROW_NUM" jdbcType="DECIMAL" property="rowNum"/>
+        <result column="LEAVE_TYPE" jdbcType="OTHER" property="leaveTypeDesc"/>
+        <result column="FIRST_APPROVAL_USER" jdbcType="OTHER" property="firstApprovalUserName"/>
+        <result column="FIRST_APPROVAL_STATUS_DESC" jdbcType="OTHER" property="firstApprovalStatusDesc"/>
+        <result column="SECOND_APPROVAL_USER" jdbcType="OTHER" property="secondApprovalUserName"/>
+        <result column="SECOND_APPROVAL_STATUS_DESC" jdbcType="OTHER" property="secondApprovalStatusDesc"/>
+        <result column="IS_EFFECTIVE" jdbcType="DECIMAL" property="isEffective"/>
+        <result column="IS_EFFECTIVE_DESC" jdbcType="OTHER" property="isEffectiveDesc"/>
+        <result column="HR_NO" jdbcType="OTHER" property="leaveUserHrNo"/>
+        <result column="LEAVE_USER_NAME" jdbcType="OTHER" property="leaveUserName"/>
+        <result column="GROUP_ID" jdbcType="DECIMAL" property="leaveUserGroupId"/>
+        <result column="GROUP_NAME" jdbcType="OTHER" property="leaveUserGroupName"/>
+    </resultMap>
+
+    <select id="selectLeaveInfo" resultMap="LeaveInfoMap">
+        SELECT DISTINCT A.ID,A.LEAVE_USER_ID,A.CREATE_DATE,A.START_DATE ,A.END_DATE ,A.HOURS ,A.LEAVE_REASON
+        ,A.LEAVE_TYPE_ID ,B.LEAVE_TYPE ,
+        A.FIRST_APPROVAL_ID ,C.NAME AS FIRST_APPROVAL_USER,A.FIRST_APPROVAL_REMARK ,A.FIRST_APPROVAL_STATUS,
+        (CASE WHEN A.FIRST_APPROVAL_STATUS = 1 THEN '未审批' WHEN A.FIRST_APPROVAL_STATUS =2 THEN '同意' WHEN
+        A.FIRST_APPROVAL_STATUS =3 THEN '拒绝' ELSE '' END) AS FIRST_APPROVAL_STATUS_DESC,
+        A.SECOND_APPROVAL_ID ,D.NAME AS SECOND_APPROVAL_USER,A.SECOND_APPROVAL_REMARK ,A.SECOND_APPROVAL_STATUS ,
+        (CASE WHEN A.SECOND_APPROVAL_STATUS = 1 THEN '未审批' WHEN A.SECOND_APPROVAL_STATUS =2 THEN '同意' WHEN
+        A.SECOND_APPROVAL_STATUS =3 THEN '拒绝' ELSE '' END) AS SECOND_APPROVAL_STATUS_DESC,
+        (CASE WHEN A.SECOND_APPROVAL_STATUS = 2 THEN '已生效' ELSE '未生效' END) AS IS_EFFECTIVE_DESC
+        FROM TB_LEAVE_RECORD_INFO A
+        LEFT JOIN TB_LEAVE_TYPE_INFO B ON A.LEAVE_TYPE_ID = B.ID
+        LEFT JOIN TB_USER_INFO C ON A.FIRST_APPROVAL_ID = C.ID
+        LEFT JOIN TB_USER_INFO D ON A.SECOND_APPROVAL_ID = D.ID
+        where A.ID = #{leave.id}
+    </select>
+
+    <update id="updateApprovalStatusSecond">
+        UPDATE TB_LEAVE_RECORD_INFO SET
+        <if test="leave.approvalRemark != null and leave.approvalRemark != ''">
+            SECOND_APPROVAL_REMARK = #{leave.approvalRemark},
+        </if>
+        SECOND_APPROVAL_STATUS = #{leave.approvalStatus},
+        SECOND_APPROVAL_DATE=#{leave.approvalDate}
+        where ID = #{leave.id}
+    </update>
+
+    <update id="updateApprovalStatusFirst">
+        UPDATE TB_LEAVE_RECORD_INFO SET
+        <if test="leave.approvalRemark != null and leave.approvalRemark != ''">
+            FIRST_APPROVAL_REMARK = #{leave.approvalRemark},
+        </if>
+        FIRST_APPROVAL_STATUS = #{leave.approvalStatus},
+        FIRST_APPROVAL_DATE=#{leave.approvalDate}
+        where ID = #{leave.id}
+    </update>
+
+    <select id="selectNeedApprovalInfo" resultMap="LeaveInfoMap">
+        select @rownum:=@rownum+1 AS ROW_NUM,DT.*
+        FROM (SELECT @rownum:=( case when #{leave.page} > 1 then #{leave.page}-1 else 0 end) * (case when #{leave.pageSize}>0 then #{leave.pageSize} else 0 end)) r,
+        (
+        SELECT DISTINCT A.ID,A.LEAVE_USER_ID,E.NAME AS LEAVE_USER_NAME,E.HR_NO,
+        E.GROUP_ID,G.GROUP_NAME,A.CREATE_DATE,A.START_DATE ,A.END_DATE ,A.HOURS ,A.LEAVE_REASON
+        ,A.LEAVE_TYPE_ID ,B.LEAVE_TYPE ,
+        A.FIRST_APPROVAL_ID ,C.NAME AS FIRST_APPROVAL_USER,A.FIRST_APPROVAL_REMARK ,A.FIRST_APPROVAL_STATUS,
+        (CASE WHEN A.FIRST_APPROVAL_STATUS = 1 THEN '未审批' WHEN A.FIRST_APPROVAL_STATUS =2 THEN '同意' WHEN
+        A.FIRST_APPROVAL_STATUS =3 THEN '拒绝' ELSE '' END) AS FIRST_APPROVAL_STATUS_DESC,
+        A.SECOND_APPROVAL_ID ,D.NAME AS SECOND_APPROVAL_USER,A.SECOND_APPROVAL_REMARK ,A.SECOND_APPROVAL_STATUS ,
+        (CASE WHEN A.SECOND_APPROVAL_STATUS = 1 THEN '未审批' WHEN A.SECOND_APPROVAL_STATUS =2 THEN '同意' WHEN
+        A.SECOND_APPROVAL_STATUS =3 THEN '拒绝' ELSE '' END) AS SECOND_APPROVAL_STATUS_DESC,
+        (CASE WHEN A.SECOND_APPROVAL_STATUS = 2 THEN '已生效' ELSE '未生效' END) AS IS_EFFECTIVE_DESC
+        FROM TB_LEAVE_RECORD_INFO A
+        LEFT JOIN TB_LEAVE_TYPE_INFO B ON A.LEAVE_TYPE_ID = B.ID
+        LEFT JOIN TB_USER_INFO C ON A.FIRST_APPROVAL_ID = C.ID
+        LEFT JOIN TB_USER_INFO D ON A.SECOND_APPROVAL_ID = D.ID
+        LEFT JOIN tb_user_info E ON A.LEAVE_USER_ID = E.ID
+        LEFT JOIN tb_group_info G ON E.GROUP_ID = G.ID
+        WHERE 1 = 1 and E.GROUP_ID in (
+        SELECT ID FROM TB_GROUP_INFO where ID = #{leave.userGroupId}
+        UNION
+        SELECT ID FROM TB_GROUP_INFO where ID in (
+        select id from (
+        select t1.id,t1.UPPER_GROUP_ID,t2.*,
+        if(find_in_set(UPPER_GROUP_ID, @pids) > 0, @pids := concat(@pids, ',', id), 0) as ischild
+        from (
+        select id ,UPPER_GROUP_ID from tb_group_info t where 1=1 order by UPPER_GROUP_ID, id
+        ) t1,
+        (select @pids := #{leave.userGroupId}) t2
+        ) t3 where ischild != 0
+        )
+        )
+        <if test="leave.leaveUserGroupId != null">
+            and E.GROUP_ID = #{leave.leaveUserGroupId}
+        </if>
+        <if test="leave.leaveTypeId != null">
+            and A.LEAVE_TYPE_ID = #{leave.leaveTypeId}
+        </if>
+        <if test="leave.leaveUserName != null and leave.leaveUserName != ''">
+            and E.NAME like concat ('%', #{leave.leaveUserName} ,'%')
+        </if>
+        <if test="leave.leaveUserHrNo != null and leave.leaveUserHrNo != ''">
+            and E.HR_NO like concat ('%', #{leave.leaveUserHrNo} ,'%')
+        </if>
+        ) DT ORDER BY DT.START_DATE DESC,DT.ID
+    </select>
+
+    <select id="selectByCondition" resultMap="LeaveInfoMap">
+        SELECT DISTINCT A.ID,A.LEAVE_USER_ID,A.CREATE_DATE,A.START_DATE ,A.END_DATE ,A.HOURS ,A.LEAVE_REASON,
+        A.LEAVE_TYPE_ID,B.LEAVE_TYPE ,E.NAME AS LEAVE_USER_NAME,E.GROUP_ID,G.GROUP_NAME,E.HR_NO,
+        A.FIRST_APPROVAL_ID ,C.NAME AS FIRST_APPROVAL_USER,A.FIRST_APPROVAL_REMARK ,A.FIRST_APPROVAL_STATUS,
+        (CASE WHEN A.FIRST_APPROVAL_STATUS = 1 THEN '未审批' WHEN A.FIRST_APPROVAL_STATUS =2 THEN '同意' WHEN
+        A.FIRST_APPROVAL_STATUS =3 THEN '拒绝' WHEN A.FIRST_APPROVAL_STATUS =4 THEN '已撤销' ELSE '' END) AS
+        FIRST_APPROVAL_STATUS_DESC,
+        A.SECOND_APPROVAL_ID ,D.NAME AS SECOND_APPROVAL_USER,A.SECOND_APPROVAL_REMARK ,A.SECOND_APPROVAL_STATUS ,
+        (CASE WHEN A.SECOND_APPROVAL_STATUS = 1 THEN '未审批' WHEN A.SECOND_APPROVAL_STATUS =2 THEN '同意' WHEN
+        A.SECOND_APPROVAL_STATUS =3 THEN '拒绝' WHEN A.SECOND_APPROVAL_STATUS =4 THEN '已撤销' ELSE '' END) AS
+        SECOND_APPROVAL_STATUS_DESC,
+        (CASE WHEN A.SECOND_APPROVAL_STATUS = 2 THEN 2 ELSE 1 END)
+        AS IS_EFFECTIVE,
+        (CASE WHEN A.SECOND_APPROVAL_STATUS = 2 THEN '已生效' WHEN A.SECOND_APPROVAL_STATUS = 4 then '已撤销' ELSE '未生效' END)
+        AS IS_EFFECTIVE_DESC
+        FROM TB_LEAVE_RECORD_INFO A
+        LEFT JOIN TB_LEAVE_TYPE_INFO B ON A.LEAVE_TYPE_ID = B.ID
+        LEFT JOIN TB_USER_INFO C ON A.FIRST_APPROVAL_ID = C.ID
+        LEFT JOIN TB_USER_INFO D ON A.SECOND_APPROVAL_ID = D.ID
+        LEFT JOIN tb_user_info E ON A.LEAVE_USER_ID = E.ID
+        LEFT JOIN tb_group_info G ON E.GROUP_ID = G.ID
+        WHERE A.LEAVE_USER_ID = #{leave.leaveUserId}
+        <if test="leave.leaveTypeId != null">
+            AND A.LEAVE_TYPE_ID = #{leave.leaveTypeId}
+        </if>
+        <if test="leave.isEffective == 2">
+            AND A.SECOND_APPROVAL_STATUS = 2
+        </if>
+        <if test="leave.isEffective == 1">
+            AND A.SECOND_APPROVAL_STATUS IN (1,3,4)
+        </if>
+        ORDER BY A.CREATE_DATE DESC
+    </select>
+    <select id="selectApprovalInfoByCondition" resultMap="LeaveInfoMap">
+        SELECT DISTINCT A.ID,A.LEAVE_USER_ID,A.CREATE_DATE,A.START_DATE ,A.END_DATE ,A.HOURS ,A.LEAVE_REASON
+        ,A.LEAVE_TYPE_ID ,B.LEAVE_TYPE ,E.NAME AS LEAVE_USER_NAME,E.GROUP_ID,G.GROUP_NAME,E.HR_NO,
+        A.FIRST_APPROVAL_ID ,C.NAME AS FIRST_APPROVAL_USER,A.FIRST_APPROVAL_REMARK ,A.FIRST_APPROVAL_STATUS,
+        (CASE WHEN A.FIRST_APPROVAL_STATUS = 1 THEN '未审批' WHEN A.FIRST_APPROVAL_STATUS =2 THEN '同意' WHEN
+        A.FIRST_APPROVAL_STATUS =3 THEN '拒绝' ELSE '' END) AS FIRST_APPROVAL_STATUS_DESC,
+        A.SECOND_APPROVAL_ID ,D.NAME AS SECOND_APPROVAL_USER,A.SECOND_APPROVAL_REMARK ,A.SECOND_APPROVAL_STATUS ,
+        (CASE WHEN A.SECOND_APPROVAL_STATUS = 1 THEN '未审批' WHEN A.SECOND_APPROVAL_STATUS =2 THEN '同意' WHEN
+        A.SECOND_APPROVAL_STATUS =3 THEN '拒绝' ELSE '' END) AS SECOND_APPROVAL_STATUS_DESC,
+        (CASE WHEN A.SECOND_APPROVAL_STATUS = 2 THEN '已生效' ELSE '未生效' END) AS IS_EFFECTIVE_DESC
+        FROM TB_LEAVE_RECORD_INFO A
+        LEFT JOIN TB_LEAVE_TYPE_INFO B ON A.LEAVE_TYPE_ID = B.ID
+        LEFT JOIN TB_USER_INFO C ON A.FIRST_APPROVAL_ID = C.ID
+        LEFT JOIN TB_USER_INFO D ON A.SECOND_APPROVAL_ID = D.ID
+        LEFT JOIN tb_user_info E ON A.LEAVE_USER_ID = E.ID
+        LEFT JOIN tb_group_info G ON E.GROUP_ID = G.ID
+        WHERE A.FIRST_APPROVAL_ID = #{leave.firstApprovalId}
+        <if test="leave.approvalType == 1">
+            AND A.FIRST_APPROVAL_STATUS = 1
+        </if>
+        <if test="leave.approvalType == 2">
+            AND A.FIRST_APPROVAL_STATUS IN (2,3)
+        </if>
+        union
+        SELECT DISTINCT A.ID,A.LEAVE_USER_ID,A.CREATE_DATE,A.START_DATE ,A.END_DATE ,A.HOURS ,A.LEAVE_REASON
+        ,A.LEAVE_TYPE_ID ,B.LEAVE_TYPE ,E.NAME AS LEAVE_USER_NAME,E.GROUP_ID,G.GROUP_NAME,E.HR_NO,
+        A.FIRST_APPROVAL_ID ,C.NAME AS FIRST_APPROVAL_USER,A.FIRST_APPROVAL_REMARK ,A.FIRST_APPROVAL_STATUS,
+        (CASE WHEN A.FIRST_APPROVAL_STATUS = 1 THEN '未审批' WHEN A.FIRST_APPROVAL_STATUS =2 THEN '同意' WHEN
+        A.FIRST_APPROVAL_STATUS =3 THEN '拒绝' ELSE '' END) AS FIRST_APPROVAL_STATUS_DESC,
+        A.SECOND_APPROVAL_ID ,D.NAME AS SECOND_APPROVAL_USER,A.SECOND_APPROVAL_REMARK ,A.SECOND_APPROVAL_STATUS ,
+        (CASE WHEN A.SECOND_APPROVAL_STATUS = 1 THEN '未审批' WHEN A.SECOND_APPROVAL_STATUS =2 THEN '同意' WHEN
+        A.SECOND_APPROVAL_STATUS =3 THEN '拒绝' ELSE '' END) AS SECOND_APPROVAL_STATUS_DESC,
+        (CASE WHEN A.SECOND_APPROVAL_STATUS = 2 THEN '已生效' ELSE '未生效' END) AS IS_EFFECTIVE_DESC
+        FROM TB_LEAVE_RECORD_INFO A
+        LEFT JOIN TB_LEAVE_TYPE_INFO B ON A.LEAVE_TYPE_ID = B.ID
+        LEFT JOIN TB_USER_INFO C ON A.FIRST_APPROVAL_ID = C.ID
+        LEFT JOIN TB_USER_INFO D ON A.SECOND_APPROVAL_ID = D.ID
+        LEFT JOIN tb_user_info E ON A.LEAVE_USER_ID = E.ID
+        LEFT JOIN tb_group_info G ON E.GROUP_ID = G.ID
+        WHERE A.SECOND_APPROVAL_ID = #{leave.secondApprovalId}
+        <if test="leave.approvalType == 1">
+            AND (A.SECOND_APPROVAL_STATUS = 1 AND A.FIRST_APPROVAL_STATUS = 2)
+        </if>
+        <if test="leave.approvalType == 2">
+            AND (A.SECOND_APPROVAL_STATUS IN (2,3) AND A.FIRST_APPROVAL_STATUS = 2)
+        </if>
+        ORDER BY CREATE_DATE DESC
+    </select>
+</mapper>

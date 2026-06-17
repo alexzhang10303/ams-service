@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chinaunicom.ams.mapper.RealTimeRecordInfoMapper">
+  <resultMap id="BaseResultMap" type="com.chinaunicom.ams.entity.RealTimeRecordInfo">
+    <!--
+      WARNING - @mbg.generated
+    -->
+    <id column="ID" jdbcType="DECIMAL" property="id" />
+    <result column="CREATE_DATE" jdbcType="TIMESTAMP" property="createDate" />
+    <result column="USER_ID" jdbcType="DECIMAL" property="userId" />
+    <result column="LOCAL_RECORD_ID" jdbcType="DECIMAL" property="localRecordId" />
+    <result column="LONGITUDE" jdbcType="DECIMAL" property="longitude" />
+    <result column="LATITUDE" jdbcType="DECIMAL" property="latitude" />
+    <result column="DEVICE_NO" jdbcType="OTHER" property="deviceNo" />
+    <result column="SPEED" jdbcType="DECIMAL" property="speed" />
+  </resultMap>
+  <resultMap id="PageMap" type="com.chinaunicom.ams.model.RealTimeRecordModel" extends="BaseResultMap">
+    <result column="ROW_NUM" jdbcType="DECIMAL" property="rowNum"/>
+  </resultMap>
+
+  <select id="attendanceRealTimeQuery" resultMap="PageMap">
+    select @rownum:=@rownum+1 AS ROW_NUM,DT.*
+    FROM (SELECT @rownum:=( case when #{attendance.page} > 1 then #{attendance.page}-1 else 0 end) * (case when #{attendance.pageSize}>0 then #{attendance.pageSize} else 0 end)) r,
+    (SELECT * FROM tb_real_time_record_info
+    where USER_ID = #{attendance.userId}
+    and LOCAL_RECORD_ID = #{attendance.id}
+    order by CREATE_DATE
+    ) DT
+  </select>
+</mapper>

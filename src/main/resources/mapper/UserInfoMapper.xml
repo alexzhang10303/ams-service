@@ -1,0 +1,1025 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chinaunicom.ams.mapper.UserInfoMapper">
+    <resultMap id="BaseResultMap" type="com.chinaunicom.ams.entity.UserInfo">
+        <!--
+          WARNING - @mbg.generated
+        -->
+        <id column="ID" jdbcType="DECIMAL" property="id"/>
+        <result column="LOGIN_NO" jdbcType="OTHER" property="loginNo"/>
+        <result column="ID_CARD" jdbcType="OTHER" property="idCard"/>
+        <result column="PASSWORD" jdbcType="OTHER" property="password"/>
+        <result column="NAME" jdbcType="OTHER" property="userName"/>
+        <result column="PHONE" jdbcType="OTHER" property="phone"/>
+        <result column="HR_NO" jdbcType="OTHER" property="hrNo"/>
+        <result column="HR_LEVEL" jdbcType="OTHER" property="hrLevel"/>
+        <result column="GROUP_ID" jdbcType="DECIMAL" property="groupId"/>
+        <result column="AGE" jdbcType="DECIMAL" property="age"/>
+        <result column="STATUS" jdbcType="OTHER" property="status"/>
+        <result column="CREATE_USER_ID" jdbcType="DECIMAL" property="createdBy"/>
+        <result column="CREATE_DATE" jdbcType="TIMESTAMP" property="createdDate"/>
+    </resultMap>
+
+    <resultMap id="StationUserMap" type="com.chinaunicom.ams.model.StationUserModel">
+        <result column="NAME" jdbcType="OTHER" property="name"/>
+        <result column="STATION_ID" jdbcType="DECIMAL" property="stationId"/>
+        <result column="HR_NO" jdbcType="OTHER" property="hrNo"/>
+        <result column="USER_ID" jdbcType="DECIMAL" property="userId"/>
+        <result column="TEAM_ID" jdbcType="DECIMAL" property="teamId"/>
+        <result column="ATTENDANCE_ID" jdbcType="DECIMAL" property="attendanceId"/>
+    </resultMap>
+
+    <resultMap id="CurrentMap" type="com.chinaunicom.ams.model.UserModel" extends="BaseResultMap">
+        <result column="GROUP_NAME" jdbcType="OTHER" property="groupName"/>
+        <result column="DISTANCE" jdbcType="OTHER" property="departJobRange"/>
+        <result column="CREATE_DATE_STR" jdbcType="OTHER" property="createDateStr"/>
+        <result column="TEAM_NAME" jdbcType="OTHER" property="teamName"/>
+        <result column="CUSTOMER_NAME" jdbcType="OTHER" property="customerName"/>
+        <result column="STATION_NAME" jdbcType="OTHER" property="stationName"/>
+    </resultMap>
+
+    <resultMap id="PageMap" type="com.chinaunicom.ams.model.UserModel" extends="BaseResultMap">
+        <result column="ROW_NUM" jdbcType="DECIMAL" property="rowNum"/>
+        <result column="REPORT_DATE" jdbcType="OTHER" property="reportDate"/>
+        <result column="USER_ID" jdbcType="DECIMAL" property="userId"/>
+        <result column="GROUP_ID" jdbcType="DECIMAL" property="groupId"/>
+        <result column="USER_COUNT" jdbcType="DECIMAL" property="userCount"/>
+        <result column="GROUP_NAME" jdbcType="OTHER" property="groupName"/>
+        <result column="CUSTOMER_ID" jdbcType="DECIMAL" property="customerId"/>
+        <result column="CUSTOMER_NAME" jdbcType="OTHER" property="customerName"/>
+        <result column="STATION_ID" jdbcType="DECIMAL" property="stationId"/>
+        <result column="STATION_NAME" jdbcType="OTHER" property="stationName"/>
+        <result column="TEAM_ID" jdbcType="DECIMAL" property="teamId"/>
+        <result column="TEAM_NAME" jdbcType="OTHER" property="teamName"/>
+        <result column="TEAM_CONFIRM_STATUS" jdbcType="DECIMAL" property="teamConfirmStatus"/>
+        <result column="IS_EMPTY" jdbcType="DECIMAL" property="isEmpty"/>
+        <result column="RANDOM_STATUS" jdbcType="OTHER" property="randomStatus"/>
+        <result column="ATTENDANCE_RECORD_ID" jdbcType="DECIMAL" property="attendanceRecordId"/>
+        <result column="RANDOM_CONDITION" jdbcType="OTHER" property="randomCondition"/>
+        <result column="ATTENDANCE_COUNT" jdbcType="DECIMAL" property="attendanceCount"/>
+        <result column="ON_DUTY_COUNT" jdbcType="DECIMAL" property="onDutyCount"/>
+        <result column="OFF_DUTY_COUNT" jdbcType="DECIMAL" property="offDutyCount"/>
+        <result column="HOURS" jdbcType="DECIMAL" property="hours"/>
+        <result column="REAL_HOURS" jdbcType="DECIMAL" property="realHours"/>
+        <result column="LEAVE_HOURS_TOTAL" jdbcType="DECIMAL" property="leaveHoursTotal"/>
+        <result column="LEAVE_HOURS" jdbcType="DECIMAL" property="leaveHours"/>
+        <result column="OVER_TIME_HOURS" jdbcType="DECIMAL" property="overTimeHours"/>
+        <result column="ATTENDANCE_STATUS" jdbcType="OTHER" property="statusDesc"/>
+        <result column="SICK_LEAVE_HOURS" jdbcType="DECIMAL" property="sickLeaveHours"/>
+        <result column="CASUAL_LEAVE_HOURS" jdbcType="DECIMAL" property="casualLeaveHours"/>
+        <result column="ON_DUTY_TIME" jdbcType="TIMESTAMP" property="onDutyTime"/>
+        <result column="OFF_DUTY_TIME" jdbcType="TIMESTAMP" property="offDutyTime"/>
+    </resultMap>
+
+    <resultMap id="CustomerMap" type="com.chinaunicom.ams.model.CustomerModel" extends="BaseResultMap">
+        <result column="CUSTOMER_NAME" jdbcType="OTHER" property="customerName"/>
+        <result column="ID" jdbcType="DECIMAL" property="id"/>
+        <result column="ON_GUARD_COUNT" jdbcType="DECIMAL" property="onGuardCount"/>
+    </resultMap>
+
+    <resultMap id="StationMap" type="com.chinaunicom.ams.model.StationInfoModel" extends="BaseResultMap">
+        <result column="STATION_NAME" jdbcType="OTHER" property="stationName"/>
+        <result column="ID" jdbcType="DECIMAL" property="id"/>
+        <result column="ON_GUARD_COUNT" jdbcType="DECIMAL" property="onGuardCount"/>
+        <result column="CUSTOMER_NAME" jdbcType="OTHER" property="customerName"/>
+        <result column="LONGITUDE" jdbcType="DECIMAL" property="longitude"/>
+        <result column="LATITUDE" jdbcType="DECIMAL" property="latitude"/>
+    </resultMap>
+
+    <resultMap id="StationDetailMap" type="com.chinaunicom.ams.model.UserStationDetailModel">
+        <result column="ROW_NUM" jdbcType="DECIMAL" property="rowNum"/>
+        <result column="ID" jdbcType="DECIMAL" property="id"/>
+        <result column="NAME" jdbcType="OTHER" property="name"/>
+        <result column="CUSTOMER_ID" jdbcType="DECIMAL" property="customerId"/>
+        <result column="CUSTOMER_NAME" jdbcType="OTHER" property="customerName"/>
+        <result column="STATION_ID" jdbcType="DECIMAL" property="stationId"/>
+        <result column="STATION_NAME" jdbcType="OTHER" property="stationName"/>
+        <result column="DUTY_COUNT" jdbcType="DECIMAL" property="dutyCount"/>
+        <result column="ERROR_COUNT" jdbcType="DECIMAL" property="errorCount"/>
+        <result column="LEAVE_COUNT" jdbcType="DECIMAL" property="leaveCount"/>
+    </resultMap>
+
+    <resultMap id="BigScreenStationMap" type="com.chinaunicom.ams.model.BigScreenCustomerModel">
+        <result column="STATION_ID" jdbcType="DECIMAL" property="stationId"/>
+        <result column="STATION_NAME" jdbcType="OTHER" property="stationName"/>
+        <result column="CUSTOMER_ID" jdbcType="DECIMAL" property="customerId"/>
+        <result column="CUSTOMER_NAME" jdbcType="OTHER" property="customerName"/>
+        <result column="ON_GUARD_COUNT" jdbcType="DECIMAL" property="stationCount"/>
+        <result column="LONGITUDE" jdbcType="DECIMAL" property="longitude"/>
+        <result column="LATITUDE" jdbcType="DECIMAL" property="latitude"/>
+        <result column="CUSTOMER_LONGITUDE" jdbcType="DECIMAL" property="customerLongitude"/>
+        <result column="CUSTOMER_LATITUDE" jdbcType="DECIMAL" property="customerLatitude"/>
+    </resultMap>
+
+    <select id="selectEffectiveUserByLoginNo" resultMap="BaseResultMap">
+        SELECT * FROM TB_USER_INFO WHERE LOGIN_NO = #{loginNo} AND STATUS = 1
+    </select>
+
+
+    <select id="queryLoginInfoByUserId" resultMap="CurrentMap">
+        SELECT A.ID, A.HR_NO, A.LOGIN_NO, A.AGE, A.ID_CARD, A.SEX,A.HR_LEVEL, A.PASSWORD, A.NAME, A.PHONE, A.GROUP_ID,
+        A.STATUS, A.CREATE_USER_ID,
+        A.CREATE_DATE, B.GROUP_NAME
+        FROM TB_USER_INFO a
+        LEFT JOIN TB_GROUP_INFO b ON a.GROUP_ID = b.ID
+        WHERE a.ID=#{userId}
+    </select>
+
+    <select id="isAppShiftAdmin" resultType="long">
+        select distinct a.ID
+        from tb_user_info a
+        left join tb_user_role_relation b on a.ID = b.user_id
+        left join tb_role_option_relation c on b.role_id = c.role_id
+        left join tb_option_info d on c.option_id = d.id
+        where a.ID = #{userId} and d.id = 3
+    </select>
+
+
+    <select id="selectFreeUserByTeamIdAndDate" resultMap="PageMap">
+        SELECT *
+        FROM
+        (
+        select distinct a.ID ,a.NAME ,a.HR_NO ,a.GROUP_ID ,d.GROUP_NAME ,a.HR_LEVEL,
+        (case when (B.TEAM_ID = #{team.teamId} and B.TEAM_DATE = STR_TO_DATE(#{team.teamDate},'%Y-%m-%d') ) or c.START_TIME >= (select end_time from tb_team_info where
+        id = b.TEAM_ID) or (select start_time from tb_team_info where id = b.TEAM_ID) >= C.END_TIME then 0 else 1 end )
+        as IS_EMPTY
+        from tb_user_info a
+        left join tb_attendance_record_info b on b.USER_ID = a.ID and b.TEAM_DATE = (select TEAM_DATE from
+        tb_attendance_record_info where team_id = #{team.teamId} and TEAM_DATE = STR_TO_DATE(#{team.teamDate},'%Y-%m-%d') )
+        left join tb_team_info c on b.TEAM_ID = c.ID
+        left join tb_group_info d on a.GROUP_ID = d.ID
+        ) xx
+        where IS_EMPTY = 1 AND GROUP_ID in (
+        SELECT ID FROM TB_GROUP_INFO where ID = #{team.groupId}
+        UNION
+        SELECT ID FROM TB_GROUP_INFO where ID in (
+        select id from (
+        select t1.id,t1.UPPER_GROUP_ID,t2.*,
+        if(find_in_set(UPPER_GROUP_ID, @pids) > 0, @pids := concat(@pids, ',', id), 0) as ischild
+        from (
+        select id ,UPPER_GROUP_ID from tb_group_info t where 1=1 order by UPPER_GROUP_ID, id
+        ) t1,
+        (select @pids := #{team.groupId}) t2
+        ) t3 where ischild != 0
+        )
+        )
+        order by ID
+    </select>
+
+
+    <select id="selectByCondition" resultMap="PageMap">
+        select @rownum:=@rownum+1 AS ROW_NUM,DT.*
+        FROM (SELECT @rownum:=( case when #{user.page} > 1 then #{user.page}-1 else 0 end) * (case when #{user.pageSize}>0 then #{user.pageSize} else 0 end)) r,
+        (SELECT A.ID, A.HR_NO, A.LOGIN_NO, A.AGE, A.ID_CARD,
+        A.SEX,A.HR_LEVEL, A.PASSWORD, A.NAME, A.PHONE, A.GROUP_ID, A.STATUS, A.CREATE_USER_ID,
+        A.CREATE_DATE, B.GROUP_NAME
+        FROM TB_USER_INFO a
+        LEFT JOIN TB_GROUP_INFO b ON a.GROUP_ID = b.ID
+        where 1=1 and b.id IN (
+        SELECT ID FROM TB_GROUP_INFO where ID = #{user.userGroupId}
+        UNION
+        SELECT ID FROM TB_GROUP_INFO where ID in (
+        select id from (
+        select t1.id,t1.UPPER_GROUP_ID,t2.*,
+        if(find_in_set(UPPER_GROUP_ID, @pids) > 0, @pids := concat(@pids, ',', id), 0) as ischild
+        from (
+        select id ,UPPER_GROUP_ID from tb_group_info t where 1=1 order by UPPER_GROUP_ID, id
+        ) t1,
+        (select @pids := #{user.userGroupId}) t2
+        ) t3 where ischild != 0
+        )
+        )
+        <if test="user.idCard != null and user.idCard != ''">
+            and a.ID_CARD=#{user.idCard}
+        </if>
+        <if test="user.status != null">
+            and a.STATUS=#{user.status}
+        </if>
+        <if test="user.groupId != null">
+            and B.ID = #{user.groupId}
+        </if>
+        <if test="user.hrLevel != null and user.hrLevel != ''">
+            and a.HR_LEVEL = #{user.hrLevel}
+        </if>
+        <if test="user.hrNo != null and user.hrNo != ''">
+            and a.HR_NO like concat ('%',#{user.hrNo} ,'%')
+        </if>
+        <if test="user.loginNo != null and user.loginNo != ''">
+            and a.LOGIN_NO = #{user.loginNo}
+        </if>
+        <if test="user.userName != null and user.userName != ''">
+            and a.NAME like concat ('%', #{user.userName} ,'%')
+        </if>
+        ORDER BY a.ID) DT
+    </select>
+
+    <select id="getUserList" resultMap="PageMap">
+        select @rownum:=@rownum+1 AS ROW_NUM,DT.*
+        FROM (SELECT @rownum:=( case when #{attendance.page} > 1 then #{attendance.page}-1 else 0 end) * (case when #{attendance.pageSize}>0 then #{attendance.pageSize} else 0 end)) r,
+        (select distinct a.id as
+        ATTENDANCE_RECORD_ID,u.ID,U.HR_LEVEL,U.SEX,U.AGE,v.GROUP_ID,v.GROUP_NAME,v.CUSTOMER_ID,v.CUSTOMER_NAME,v.STATION_ID,v.STATION_NAME,v.TEAM_ID,v.TEAM_NAME,u.HR_NO,u.name,u.PHONE,a.TEAM_CONFIRM_STATUS
+        from tb_user_info u left join tb_attendance_record_info a on u.ID = a.USER_ID
+        left join vm_team_info v on a.TEAM_ID = v.TEAM_ID
+        where 1 = 1 AND v.GROUP_ID IN (
+        SELECT ID FROM TB_GROUP_INFO where ID = #{attendance.userGroupId}
+        UNION
+        SELECT ID FROM TB_GROUP_INFO where ID in (
+        select id from (
+        select t1.id,t1.UPPER_GROUP_ID,t2.*,
+        if(find_in_set(UPPER_GROUP_ID, @pids) > 0, @pids := concat(@pids, ',', id), 0) as ischild
+        from (
+        select id ,UPPER_GROUP_ID from tb_group_info t where 1=1 order by UPPER_GROUP_ID, id
+        ) t1,
+        (select @pids := #{attendance.userGroupId}) t2
+        ) t3 where ischild != 0
+        )
+        )
+        <if test="attendance.teamDateStr != null and attendance.teamDateStr != ''">
+            and a.TEAM_DATE = STR_TO_DATE(#{attendance.teamDateStr},'%Y-%m-%d')
+        </if>
+        <if test="attendance.teamId != null">
+            AND a.TEAM_ID = #{attendance.teamId}
+        </if>
+        <if test="attendance.stationId != null">
+            AND v.STATION_ID = #{attendance.stationId}
+        </if>
+        <if test="attendance.customerId != null">
+            AND v.CUSTOMER_ID = #{attendance.customerId}
+        </if>
+        <if test="attendance.groupId != null">
+            AND v.GROUP_ID = #{attendance.groupId}
+        </if>
+        <if test="attendance.userName != null and attendance.userName != ''">
+            AND U.name like concat ('%', #{attendance.userName} ,'%')
+        </if>
+        order by u.id
+        ) DT
+    </select>
+
+    <select id="selectChangeUserListByTime" resultMap="PageMap" >
+        select distinct a.ID ,a.NAME ,a.HR_NO ,a.GROUP_ID ,b.GROUP_NAME ,a.HR_LEVEL
+        from tb_user_info a
+        left join tb_group_info b on a.GROUP_ID = b.ID
+    </select>
+
+    <select id="selectByChangeRecordId" resultMap="PageMap">
+        SELECT *
+        FROM
+        (
+        select distinct a.ID ,a.NAME ,a.HR_NO ,a.GROUP_ID ,d.GROUP_NAME ,a.HR_LEVEL,
+        (case when B.ID = #{changeRecord.attendanceId} or c.START_TIME >= (select end_time from tb_team_info where
+        id = b.TEAM_ID) or (select start_time from tb_team_info where id = b.TEAM_ID) >= C.END_TIME then 0 else 1 end )
+        as IS_EMPTY
+        from tb_user_info a
+        left join tb_attendance_record_info b on b.USER_ID = a.ID and b.TEAM_DATE = (select TEAM_DATE from
+        tb_attendance_record_info where id = #{changeRecord.attendanceId})
+        left join tb_team_info c on b.TEAM_ID = c.ID
+        left join tb_group_info d on a.GROUP_ID = d.ID
+        ) xx
+        where IS_EMPTY = 1
+        order by ID
+    </select>
+
+    <insert id="insertBatch" parameterType="list">
+        INSERT into TB_USER_INFO (HR_NO, NAME, ID_CARD, AGE, PHONE, SEX, HR_LEVEL, GROUP_ID,LOGIN_NO,
+        PASSWORD, STATUS, CREATE_DATE, CREATE_USER_ID) select
+        s.* FROM
+        (
+        <foreach collection="list" item="user" separator="union all">
+            SELECT
+            #{user.hrNo} as HR_NO,#{user.userName} as NAME,#{user.idCard} as ID_CARD,#{user.age} as AGE,#{user.phone} as
+            PHONE,#{user.sex} as SEX,#{user.hrLevel} as HR_LEVEL,#{user.groupId} as GROUP_ID,#{user.loginNo} as
+            LOGIN_NO,
+            #{user.password} as PASSWORD,#{user.status} as STATUS,#{user.createdDate} as CREATE_DATE,#{user.createdBy}
+            as CREATE_USER_ID
+            FROM dual
+        </foreach>
+        ) s
+    </insert>
+
+    <update id="updatePwdByLoginNo" parameterType="string">
+        update TB_USER_INFO set PASSWORD = #{user.password} where login_no = #{user.loginNo}
+    </update>
+
+
+    <select id="selectPhoneNoByLoginNo" resultType="java.lang.String">
+        select PHONE from TB_USER_INFO where LOGIN_NO = #{loginNo}
+    </select>
+
+    <select id="getScheduleUserList" resultMap="PageMap">
+        select @rownum:=@rownum+1 AS ROW_NUM,DT.*
+        FROM (SELECT @rownum:=( case when #{team.page} > 1 then #{team.page}-1 else 0 end) * (case when #{team.pageSize}>0 then #{team.pageSize} else 0 end)) r,
+        (SELECT Y.ID,Y.HR_NO,Y.LOGIN_NO,Y.NAME,Y.GROUP_ID,Y.GROUP_NAME,max(Y.IS_EMPTY) as IS_EMPTY
+        FROM
+        (SELECT H.ID,H.HR_NO,H.LOGIN_NO,H.NAME,H.GROUP_ID,H.GROUP_NAME,
+        (CASE WHEN H.TEAM_ID IS NULL
+        <if test="team.endTimeStr != null and team.endTimeStr != ''">
+            OR H.start_time >= STR_TO_DATE(#{team.endTimeStr},'%H:%i:%s')
+        </if>
+        <if test="team.startTimeStr != null and team.startTimeStr != ''">
+            OR STR_TO_DATE(#{team.startTimeStr},'%H:%i:%s') >= H.end_time
+        </if>
+        THEN '0' ELSE '1' END) as IS_EMPTY
+        FROM
+        (SELECT A.ID as ID, A.HR_NO as HR_NO, A.LOGIN_NO as LOGIN_NO,
+        A.NAME as NAME, A.GROUP_ID as GROUP_ID,B.GROUP_NAME as GROUP_NAME,r.TEAM_ID as TEAM_ID,t.START_TIME as
+        start_time,t.END_TIME as end_time
+        FROM TB_USER_INFO a
+        LEFT JOIN TB_GROUP_INFO b ON a.GROUP_ID = b.ID
+        left join tb_attendance_record_info r on a.id = r.USER_ID
+        <if test="team.teamDateStr != null and team.teamDateStr != ''">
+            and r.TEAM_DATE = STR_TO_DATE(#{team.teamDateStr},'%Y-%m-%d')
+        </if>
+        left join tb_team_info t on r.TEAM_ID = t.ID
+        where 1=1
+        <if test="team.groupId != null">
+            and a.GROUP_ID = #{team.groupId}
+        </if>
+        ) H) Y
+        where y.GROUP_ID in (
+        SELECT ID FROM TB_GROUP_INFO where ID = #{team.currentGroupId}
+        UNION
+        SELECT ID FROM TB_GROUP_INFO where ID in (
+        select id from (
+        select t1.id,t1.UPPER_GROUP_ID,t2.*,
+        if(find_in_set(UPPER_GROUP_ID, @pids) > 0, @pids := concat(@pids, ',', id), 0) as ischild
+        from (
+        select id ,UPPER_GROUP_ID from tb_group_info t where 1=1 order by UPPER_GROUP_ID, id
+        ) t1,
+        (select @pids := #{team.currentGroupId}) t2
+        ) t3 where ischild != 0
+        )
+        )
+        GROUP BY Y.ID,Y.HR_NO,Y.LOGIN_NO,Y.NAME,Y.GROUP_ID,Y.GROUP_NAME) DT
+    </select>
+
+    <select id="getOnGuardUserList" resultMap="PageMap">
+        select @rownum:=@rownum+1 AS ROW_NUM,DT.*
+        FROM (SELECT @rownum:=( case when #{user.page} > 1 then #{user.page}-1 else 0 end) * (case when #{user.pageSize}>0 then #{user.pageSize} else 0 end)) r,
+        (SELECT
+        H.ATTENDANCE_RECORD_ID,H.ID,H.HR_NO,H.NAME,H.GROUP_ID,H.GROUP_NAME,H.CUSTOMER_ID,H.CUSTOMER_NAME,H.STATION_ID,
+        H.STATION_NAME,H.TEAM_ID,H.TEAM_NAME,H.START_TIME,H.END_TIME,
+        (case when H.STATUS is null THEN '未抽检' when H.STATUS =1 THEN '未打卡' when H.STATUS =2 THEN '正常'
+        when H.STATUS =3 THEN '异常' ELSE '正常' END) as RANDOM_STATUS,
+        (case when H.ATTENDANCE_STATUS = 1 and H.ON_DUTY_STATUS != 1 THEN '在岗' ELSE '不在岗' END) as RANDOM_CONDITION
+        FROM
+        (SELECT a.id as ATTENDANCE_RECORD_ID,u.id as ID,u.HR_NO as HR_NO,u.NAME as NAME,t.GROUP_ID as
+        GROUP_ID,t.GROUP_NAME as GROUP_NAME,t.CUSTOMER_ID as CUSTOMER_ID,t.CUSTOMER_NAME as CUSTOMER_NAME,t.STATION_ID
+        as STATION_ID,
+        t.STATION_NAME as STATION_NAME,t.TEAM_ID as TEAM_ID,t.TEAM_NAME as TEAM_NAME,t.START_TIME as
+        START_TIME,t.END_TIME as END_TIME,r.USER_ID as USER_ID,r.STATUS as STATUS,a.STATUS as
+        ATTENDANCE_STATUS,a.ON_DUTY_STATUS AS ON_DUTY_STATUS
+        FROM tb_user_info u left join tb_attendance_record_info a on u.ID = a.USER_ID
+        left JOIN vm_team_info t on a.TEAM_ID = t.TEAM_ID
+        left join tb_random_record_info r on a.USER_ID = r.USER_ID and a.ID = r.LOCAL_RECORD_ID
+        where 1 = 1
+        and t.END_TIME >= STR_TO_DATE(#{user.teamTimeStr},'%H:%i:%s')
+        and STR_TO_DATE(#{user.teamTimeStr},'%H:%i:%s') >= t.START_TIME
+        and u.GROUP_ID in (
+        SELECT ID FROM TB_GROUP_INFO where ID = #{user.userGroupId}
+        UNION
+        SELECT ID FROM TB_GROUP_INFO where ID in (
+        select id from (
+        select t1.id,t1.UPPER_GROUP_ID,t2.*,
+        if(find_in_set(UPPER_GROUP_ID, @pids) > 0, @pids := concat(@pids, ',', id), 0) as ischild
+        from (
+        select id ,UPPER_GROUP_ID from tb_group_info t where 1=1 order by UPPER_GROUP_ID, id
+        ) t1,
+        (select @pids := #{user.userGroupId}) t2
+        ) t3 where ischild != 0
+        )
+        )
+        <if test="user.teamDateStr != null and user.teamDateStr != ''">
+            and a.TEAM_DATE = STR_TO_DATE(#{user.teamDateStr},'%Y-%m-%d')
+        </if>
+        <if test="user.groupId != null">
+            and u.GROUP_ID = #{user.groupId}
+        </if>
+        <if test="user.userName != null and user.userName != ''">
+            and u.NAME like concat ('%', #{user.userName} ,'%')
+        </if>
+        <if test="user.hrNo != null and user.hrNo != ''">
+            and u.HR_NO like concat ('%',#{user.hrNo} ,'%')
+        </if>
+        ) H)DT
+    </select>
+
+    <select id="onDutyStatistics" resultType="com.chinaunicom.ams.model.UserModel" resultMap="PageMap">
+        select @rownum:=@rownum+1 AS ROW_NUM,DT.*
+        FROM (SELECT @rownum:=( case when #{user.page} > 1 then #{user.page}-1 else 0 end) * (case when #{user.pageSize}>0 then #{user.pageSize} else 0 end)) r,
+        (SELECT A.USER_ID,a.HR_NO,u.phone,a.NAME,a.GROUP_ID,a.GROUP_NAME,count(*) as ATTENDANCE_COUNT,
+        SUM(case when a.DUTY_STATUS = 1 then 1 else 0 end) as ON_DUTY_COUNT,
+        SUM(case when a.DUTY_STATUS = 0 and a.TEAM_DATE <![CDATA[ < ]]>  sysdate() then 1 else 0 end) as OFF_DUTY_COUNT,
+        SUM(a.attendance_min) as HOURS,
+        SUM(a.duty_min) as REAL_HOURS,
+        SUM(a.overtime_min) as OVER_TIME_HOURS
+        FROM vm_duty_statistics_info a left join tb_user_info u on a.user_id = u.id
+        where 1=1 and a.group_id in (
+        SELECT ID FROM TB_GROUP_INFO where ID = #{user.userGroupId}
+        UNION
+        SELECT ID FROM TB_GROUP_INFO where ID in (
+        select id from (
+        select t1.id,t1.UPPER_GROUP_ID,t2.*,
+        if(find_in_set(UPPER_GROUP_ID, @pids) > 0, @pids := concat(@pids, ',', id), 0) as ischild
+        from (
+        select id ,UPPER_GROUP_ID from tb_group_info t where 1=1 order by UPPER_GROUP_ID, id
+        ) t1,
+        (select @pids := #{user.userGroupId}) t2
+        ) t3 where ischild != 0
+        )
+        )
+        <if test="user.groupId != null">
+            and a.GROUP_ID = #{user.groupId}
+        </if>
+        <if test="user.userName != null and user.userName != ''">
+            and a.NAME like concat ('%', #{user.userName} ,'%')
+        </if>
+        <if test="user.hrNo != null and user.hrNo != ''">
+            and a.HR_NO like concat ('%',#{user.hrNo} ,'%')
+        </if>
+        <if test="user.startDate != null and user.startDate != '' and user.endDate != null and user.endDate != ''">
+            AND (A.TEAM_DATE BETWEEN STR_TO_DATE(#{user.startDate},'%Y-%m-%d') AND
+            STR_TO_DATE(#{user.endDate},'%Y-%m-%d') )
+        </if>
+        group by a.HR_NO,a.NAME,a.GROUP_ID,a.GROUP_NAME,A.USER_ID) DT
+    </select>
+
+    <select id="personelOnDutyStatistics" resultType="com.chinaunicom.ams.model.UserModel" resultMap="PageMap">
+        select @rownum:=@rownum+1 AS ROW_NUM,DT.*
+        FROM (SELECT @rownum:=( case when #{user.page} > 1 then #{user.page}-1 else 0 end) * (case when #{user.pageSize}>0 then #{user.pageSize} else 0 end)) r,
+        (SELECT
+        a.customer_id,a.CUSTOMER_NAME,a.STATION_ID,a.STATION_NAME,a.TEAM_ID,a.TEAM_DATE,a.TEAM_NAME,a.START_TIME,a.END_TIME,
+        a.attendance_min as HOURS,a.duty_min as REAL_HOURS,
+        (case when a.STATUS = 1 THEN '正常' when a.STATUS = 2 THEN '异常' when a.STATUS = 3 THEN '请假' ELSE '' END) as
+        ATTENDANCE_STATUS,a.ON_DUTY_TIME ,a.OFF_DUTY_TIME
+        FROM vm_duty_statistics_info a
+        where 1=1
+        <if test="user.id != null">
+            and a.USER_ID = #{user.id}
+        </if>
+        <if test="user.startDate != null and user.startDate != '' and user.endDate != null and user.endDate != ''">
+            AND (A.TEAM_DATE BETWEEN STR_TO_DATE(#{user.startDate},'%Y-%m-%d') AND
+            STR_TO_DATE(#{user.endDate},'%Y-%m-%d') )
+        </if>) DT
+    </select>
+
+    <select id="getAttendanceDateList" resultType="string">
+        select distinct DATE_FORMAT(a.TEAM_DATE, "%Y-%m-%d")
+        from vm_duty_statistics_info a
+        where a.STATUS = 1
+        <if test="user.id != null">
+            and a.USER_ID = #{user.id}
+        </if>
+        <if test="user.startDate != null and user.startDate != '' and user.endDate != null and user.endDate != ''">
+            AND (a.TEAM_DATE BETWEEN STR_TO_DATE(#{user.startDate},'%Y-%m-%d') AND
+            STR_TO_DATE(#{user.endDate},'%Y-%m-%d') )
+        </if>
+        order by a.TEAM_DATE
+    </select>
+
+    <select id="getErrorDateList" resultType="string">
+        select distinct DATE_FORMAT(a.TEAM_DATE, "%Y-%m-%d")
+        from vm_duty_statistics_info a
+        where a.STATUS = 2
+        <if test="user.id != null">
+            and a.USER_ID = #{user.id}
+        </if>
+        <if test="user.startDate != null and user.startDate != '' and user.endDate != null and user.endDate != ''">
+            AND (a.TEAM_DATE BETWEEN STR_TO_DATE(#{user.startDate},'%Y-%m-%d') AND
+            STR_TO_DATE(#{user.endDate},'%Y-%m-%d') )
+        </if>
+        order by a.TEAM_DATE
+    </select>
+
+    <select id="getLeaveDateList" resultType="string">
+        select distinct DATE_FORMAT(a.TEAM_DATE, "%Y-%m-%d")
+        from vm_duty_statistics_info a
+        where a.STATUS = 3
+        <if test="user.id != null">
+            and a.USER_ID = #{user.id}
+        </if>
+        <if test="user.startDate != null and user.startDate != '' and user.endDate != null and user.endDate != ''">
+            AND (a.TEAM_DATE BETWEEN STR_TO_DATE(#{user.startDate},'%Y-%m-%d') AND
+            STR_TO_DATE(#{user.endDate},'%Y-%m-%d') )
+        </if>
+        order by a.TEAM_DATE
+    </select>
+
+    <select id="getAttendanceStatistics" resultType="com.chinaunicom.ams.model.UserModel" resultMap="PageMap">
+        select xx.user_id,xx.SICK_LEAVE_HOURS,xx.CASUAL_LEAVE_HOURS,xx.HOURS,xx.OVER_TIME_HOURS,xx.REAL_HOURS
+        from
+        (
+        SELECT b.LEAVE_USER_ID as user_id,
+        sum(case when `b`.`LEAVE_TYPE_ID` = 3 then `b`.`HOURS` else 0 end) AS SICK_LEAVE_HOURS,
+        sum(case when `b`.`LEAVE_TYPE_ID` = 2 then `b`.`HOURS` else 0 end) AS CASUAL_LEAVE_HOURS,
+        0 as HOURS,0 as OVER_TIME_HOURS,0 as REAL_HOURS
+        FROM tb_leave_record_info b
+        where 1=1 and b.SECOND_APPROVAL_STATUS = 2
+        <if test="user.id != null">
+            and b.LEAVE_USER_ID = #{user.id}
+        </if>
+        <if test="user.startDate != null and user.startDate != '' and user.endDate != null and user.endDate != ''">
+            AND (b.start_date BETWEEN STR_TO_DATE(#{user.startDate},'%Y-%m-%d') AND
+            STR_TO_DATE(#{user.endDate},'%Y-%m-%d') )
+        </if>
+        union
+        select a.USER_ID ,0,0,
+        sum(case when a.RECORD_TYPE in (1,3) then a.HOURS else 0 end) as HOURS,
+        sum(case when a.RECORD_TYPE = 2 then a.HOURS else 0 end) as OVER_TIME_HOURS,
+        sum(TRUNCATE((case when TIMESTAMPDIFF(MINUTE, A.ON_DUTY_TIME , A.OFF_DUTY_TIME) > A.HOURS*60 then A.HOURS*60
+        when TIMESTAMPDIFF(MINUTE, A.ON_DUTY_TIME , A.OFF_DUTY_TIME) is null then 0 else TIMESTAMPDIFF(MINUTE, A.ON_DUTY_TIME , A.OFF_DUTY_TIME) END)/60,1)) as REAL_HOURS
+        from tb_attendance_record_info a
+        where 1=1 and a.TEAM_CONFIRM_STATUS = 3
+        <if test="user.id != null">
+            and user_id = #{user.id}
+        </if>
+        <if test="user.startDate != null and user.startDate != '' and user.endDate != null and user.endDate != ''">
+            AND (a.team_date BETWEEN STR_TO_DATE(#{user.startDate},'%Y-%m-%d') AND
+            STR_TO_DATE(#{user.endDate},'%Y-%m-%d') )
+        </if>
+        ) xx
+        where USER_ID is not null
+        GROUP BY USER_ID
+
+    </select>
+
+    <select id="selectTotalCount" resultType="java.lang.Long">
+        select count(*) from tb_user_info where group_id in (
+        SELECT ID FROM TB_GROUP_INFO where ID = #{groupId}
+        UNION
+        SELECT ID FROM TB_GROUP_INFO where ID in (
+        select id from (
+        select t1.id,t1.UPPER_GROUP_ID,t2.*,
+        if(find_in_set(UPPER_GROUP_ID, @pids) > 0, @pids := concat(@pids, ',', id), 0) as ischild
+        from (
+        select id ,UPPER_GROUP_ID from tb_group_info t where 1=1 order by UPPER_GROUP_ID, id
+        ) t1,
+        (select @pids := #{groupId}) t2
+        ) t3 where ischild != 0
+        )
+        )
+
+    </select>
+
+
+
+    <select id="statisticsByCustomer" resultType="com.chinaunicom.ams.model.CustomerModel" resultMap="CustomerMap">
+        select c.ID,c.CUSTOMER_NAME,c.LONGITUDE,c.LATITUDE,count(case when (v.END_TIME >=
+        STR_TO_DATE(#{bs.timeStr},'%H:%i:%s')
+        and STR_TO_DATE(#{bs.timeStr},'%H:%i:%s') >= v.START_TIME
+        and v.TEAM_DATE = STR_TO_DATE(#{bs.dateStr},'%Y-%m-%d')
+        and v.DUTY_STATUS = 1) then v.HR_NO else null end) as ON_GUARD_COUNT
+        from tb_customer_info c left join vm_duty_statistics_info v on c.id = v.CUSTOMER_ID
+        where C.group_id in (
+        SELECT ID FROM TB_GROUP_INFO where ID = #{bs.groupId}
+        UNION
+        SELECT ID FROM TB_GROUP_INFO where ID in (
+        select id from (
+        select t1.id,t1.UPPER_GROUP_ID,t2.*,
+        if(find_in_set(UPPER_GROUP_ID, @pids) > 0, @pids := concat(@pids, ',', id), 0) as ischild
+        from (
+        select id ,UPPER_GROUP_ID from tb_group_info t where 1=1 order by UPPER_GROUP_ID, id
+        ) t1,
+        (select @pids := #{bs.groupId}) t2
+        ) t3 where ischild != 0
+        )
+        )
+        group by c.ID,c.CUSTOMER_NAME,c.LONGITUDE,c.LATITUDE
+    </select>
+
+    <select id="selectUserIdByHrNo" resultType="long">
+        select id from tb_user_info where hr_no = #{hrNo}
+    </select>
+
+    <select id="selectUserIdByHrNoAndName" resultType="long">
+        select id from tb_user_info where hr_no = #{hrNo} and name = #{userName}
+    </select>
+
+    <select id="selectStationDetails" resultMap="StationDetailMap">
+        select @rownum:=@rownum+1 AS ROW_NUM,DT.*
+        FROM (SELECT @rownum:=0) r,
+        (select distinct B.ID ,B.NAME ,C.CUSTOMER_ID ,C.CUSTOMER_NAME ,C.STATION_ID ,C.STATION_NAME,
+        count(case when a.STATUS = 1 then A.ID else null end ) as DUTY_COUNT,
+        count(case when a.STATUS = 2 then A.ID else null end ) as ERROR_COUNT,
+        count(case when a.STATUS = 3 then A.ID else null end ) as LEAVE_COUNT
+        from tb_attendance_record_info A
+        left join TB_USER_INFO B on A.USER_ID = B.ID
+        left join vm_team_info C on A.TEAM_ID = C.TEAM_ID
+        where A.STATUS is not null and A.USER_ID = #{userId}
+        group by B.ID ,B.NAME ,C.CUSTOMER_ID,C.CUSTOMER_NAME ,C.STATION_ID ,C.STATION_NAME
+        order by C.CUSTOMER_ID,C.STATION_ID) DT
+    </select>
+    <select id="selectUserInfoByName" resultMap="BaseResultMap">
+        select u.id,u.hr_no,u.HR_LEVEL,u.GROUP_ID,g.GROUP_NAME,U.NAME
+        from tb_user_info u left join tb_group_info g on u.GROUP_ID = g.ID
+        where u.name LIKE concat('%',#{userName},'%')
+    </select>
+
+    <select id="selectUserForStation" resultMap="StationUserMap">
+        select distinct V.ID as attendance_ID,v.STATION_ID,u.HR_NO,u.name,U.ID AS USER_ID,V.TEAM_ID
+        from vm_duty_statistics_info v left join tb_user_info u on v.USER_ID = u.ID
+        where 1=1
+        and V.ON_DUTY_TIME <![CDATA[ <= ]]> now()
+        and v.ON_DUTY_TIME is not null
+        and v.OFF_DUTY_TIME is null
+        and (v.TEAM_DATE = curdate() or v.TEAM_DATE = DATE_SUB(curdate(),INTERVAL 1 DAY))
+        and v.DUTY_STATUS = 1
+        and v.group_id in (
+        SELECT ID FROM TB_GROUP_INFO where ID = #{bs.groupId}
+        UNION
+        SELECT ID FROM TB_GROUP_INFO where ID in (
+        select id from (
+        select t1.id,t1.UPPER_GROUP_ID,t2.*,
+        if(find_in_set(UPPER_GROUP_ID, @pids) > 0, @pids := concat(@pids, ',', id), 0) as ischild
+        from (
+        select id ,UPPER_GROUP_ID from tb_group_info t where 1=1 order by UPPER_GROUP_ID, id
+        ) t1,
+        (select @pids := #{bs.groupId}) t2
+        ) t3 where ischild != 0
+        )
+        )
+    </select>
+
+
+    <select id="selectDepartUsers" resultMap="CurrentMap" parameterType="long">
+        SELECT A.USER_ID,B.NAME ,B.HR_NO ,A.DISTANCE,D.CUSTOMER_NAME ,D.STATION_NAME ,D.TEAM_NAME ,date_format(A.CREATE_DATE,'%H:%m:%s') AS CREATE_DATE_STR
+        FROM
+        (
+        SELECT C1.USER_ID, C1.DISTANCE, C1.CREATE_DATE,c1.LOCAL_RECORD_ID
+        FROM TB_REAL_TIME_RECORD_INFO AS C1
+        JOIN (SELECT USER_ID, MAX(CREATE_DATE) AS MAX_DATE
+        FROM TB_REAL_TIME_RECORD_INFO
+        GROUP BY USER_ID
+        ) AS C2
+        ON C1.USER_ID = C2.USER_ID
+        AND C1.CREATE_DATE = C2.MAX_DATE
+        WHERE DATE(C1.CREATE_DATE) = curdate()
+        ) A
+        LEFT JOIN TB_USER_INFO B ON A.USER_ID = B.ID
+        left join tb_attendance_record_info C on A.LOCAL_RECORD_ID = C.ID
+        left join VM_team_info D on C.TEAM_ID = D.TEAM_ID
+        WHERE A.DISTANCE > (SELECT EFFECTIVE_RADIUS FROM TB_SYSTEM_INFO)
+        and b.group_id in (
+        SELECT ID FROM TB_GROUP_INFO where ID = #{groupId}
+        UNION
+        SELECT ID FROM TB_GROUP_INFO where ID in (
+        select id from (
+        select t1.id,t1.UPPER_GROUP_ID,t2.*,
+        if(find_in_set(UPPER_GROUP_ID, @pids) > 0, @pids := concat(@pids, ',', id), 0) as ischild
+        from (
+        select id ,UPPER_GROUP_ID from tb_group_info t where 1=1 order by UPPER_GROUP_ID, id
+        ) t1,
+        (select @pids := #{groupId}) t2
+        ) t3 where ischild != 0
+        )
+        )
+        ORDER BY A.CREATE_DATE DESC
+    </select>
+    <select id="selectUserInfoByIdCard" resultType="java.lang.Long">
+        select count(1) from tb_user_info where ID_CARD = #{idCard}
+    </select>
+    <select id="selectMonthLeaveInfo" resultMap="PageMap">
+        SELECT a.GROUP_ID,a.GROUP_NAME,
+        SUM( a.attendance_min) as HOURS,
+        SUM( b.hours) as LEAVE_HOURS_TOTAL,
+        SUM(a.duty_min) as REAL_HOURS
+        FROM vm_duty_statistics_info a left join tb_leave_record_info b on a.user_id = b.LEAVE_USER_ID and
+        b.SECOND_APPROVAL_STATUS = 2
+        where a.group_id in (
+        SELECT ID FROM TB_GROUP_INFO where ID = #{groupId}
+        UNION
+        SELECT ID FROM TB_GROUP_INFO where ID in (
+        select id from (
+        select t1.id,t1.UPPER_GROUP_ID,t2.*,
+        if(find_in_set(UPPER_GROUP_ID, @pids) > 0, @pids := concat(@pids, ',', id), 0) as ischild
+        from (
+        select id ,UPPER_GROUP_ID from tb_group_info t where 1=1 order by UPPER_GROUP_ID, id
+        ) t1,
+        (select @pids := #{groupId}) t2
+        ) t3 where ischild != 0
+        )
+        )
+        <if test="user.startDate != null and user.startDate != '' and user.endDate != null and user.endDate != ''">
+            AND (b.START_DATE BETWEEN STR_TO_DATE(#{user.startDate},'%Y-%m-%d') AND
+            STR_TO_DATE(#{user.endDate},'%Y-%m-%d') )
+        </if>
+        <if test="user.groupId != null">
+            and a.GROUP_ID = #{user.groupId}
+        </if>
+        group by a.GROUP_ID,a.GROUP_NAME
+    </select>
+
+    <select id="selectGroupInfo" resultMap="PageMap">
+        select u.group_id,g.group_name,count(u.ID) as USER_COUNT from tb_user_info u left join tb_group_info g
+        on u.group_id = g.id
+        where u.group_id in (
+            SELECT ID FROM TB_GROUP_INFO where ID = #{groupId}
+            UNION
+            SELECT ID FROM TB_GROUP_INFO where ID in (
+                select id from (
+                                   select t1.id,t1.UPPER_GROUP_ID,t2.*,
+                                          if(find_in_set(UPPER_GROUP_ID, @pids) > 0, @pids := concat(@pids, ',', id), 0) as ischild
+                                   from (
+                                            select id ,UPPER_GROUP_ID from tb_group_info t where 1=1 order by UPPER_GROUP_ID, id
+                                        ) t1,
+                                        (select @pids := #{groupId}) t2
+                               ) t3 where ischild != 0
+            )
+        )
+        group by u.group_id,g.group_name
+    </select>
+
+    <select id="selectUserLeaveInfo" resultMap="PageMap">
+        select u.GROUP_ID,u.HR_NO,u.NAME,sum(r.HOURS) as LEAVE_HOURS
+        from tb_leave_record_info r left join tb_user_info u
+        on r.LEAVE_USER_ID = u.ID
+        where r.SECOND_APPROVAL_STATUS = 2 and u.group_id in (
+        SELECT ID FROM TB_GROUP_INFO where ID = #{groupId}
+        UNION
+        SELECT ID FROM TB_GROUP_INFO where ID in (
+        select id from (
+        select t1.id,t1.UPPER_GROUP_ID,t2.*,
+        if(find_in_set(UPPER_GROUP_ID, @pids) > 0, @pids := concat(@pids, ',', id), 0) as ischild
+        from (
+        select id ,UPPER_GROUP_ID from tb_group_info t where 1=1 order by UPPER_GROUP_ID, id
+        ) t1,
+        (select @pids := #{groupId}) t2
+        ) t3 where ischild != 0
+        )
+        )
+        <if test="user.startDate != null and user.startDate != '' and user.endDate != null and user.endDate != ''">
+            AND (r.START_DATE BETWEEN STR_TO_DATE(#{user.startDate},'%Y-%m-%d') AND
+            STR_TO_DATE(#{user.endDate},'%Y-%m-%d') )
+        </if>
+        <if test="user.groupId != null">
+            and u.GROUP_ID = #{random.groupId}
+        </if>
+        <if test="user.userName != null and user.userName != ''">
+            and u.NAME like concat('%',#{user.userName},'%')
+        </if>
+        group by u.GROUP_ID,u.HR_NO,u.NAME
+    </select>
+
+
+    <!--大屏数据sql-->
+    <select id="selectTotalAttendanceUserCount" resultType="long">
+        select count(USER_ID)
+        from tb_attendance_record_info a
+                 left join tb_user_info b on a.USER_ID = b.ID
+                 left join tb_group_info c on b.GROUP_ID = c.ID
+        where a.TEAM_DATE = curdate() and c.id in (
+            SELECT ID FROM TB_GROUP_INFO where ID = #{bs.groupId}
+            UNION
+            SELECT ID FROM TB_GROUP_INFO where ID in (
+                select id from (
+                                   select t1.id,t1.UPPER_GROUP_ID,t2.*,
+                                          if(find_in_set(UPPER_GROUP_ID, @pids) > 0, @pids := concat(@pids, ',', id), 0) as ischild
+                                   from (
+                                            select id ,UPPER_GROUP_ID from tb_group_info t where 1=1 order by UPPER_GROUP_ID, id
+                                        ) t1,
+                                        (select @pids := #{bs.groupId}) t2
+                               ) t3 where ischild != 0
+        )
+        )
+    </select>
+
+
+    <select id="selectLeaveCount" resultType="java.lang.Long">
+        select count(distinct a.USER_ID) as leave_count
+        from tb_attendance_record_info a
+                 left join tb_user_info b on a.user_id = b.id
+        where 1 = 1
+          and a.TEAM_DATE = curdate()
+          and a.STATUS = 3 and a.ATTENDANCE_CONFIRM_STATUS = 3
+          and b.group_id in (
+            SELECT ID FROM TB_GROUP_INFO where ID = #{bs.groupId}
+            UNION
+            SELECT ID FROM TB_GROUP_INFO where ID in (
+                select id from (
+                                   select t1.id,t1.UPPER_GROUP_ID,t2.*,
+                                          if(find_in_set(UPPER_GROUP_ID, @pids) > 0, @pids := concat(@pids, ',', id), 0) as ischild
+                                   from (
+                                            select id ,UPPER_GROUP_ID from tb_group_info t where 1=1 order by UPPER_GROUP_ID, id
+                                        ) t1,
+                                        (select @pids := #{bs.groupId}) t2
+                               ) t3 where ischild != 0
+        )
+        )
+    </select>
+
+
+    <select id="selectOverTimeCount" resultType="java.lang.Long">
+        select count(distinct a.USER_ID) as over_count
+        from tb_attendance_record_info a
+                 left join tb_user_info b on a.user_id = b.id
+        where 1 = 1
+          and a.TEAM_DATE = STR_TO_DATE(#{bs.dateStr},'%Y-%m-%d')
+          and a.RECORD_TYPE = 2 and a.TEAM_CONFIRM_STATUS = 3
+          and b.group_id in (
+            SELECT ID FROM TB_GROUP_INFO where ID = #{bs.groupId}
+            UNION
+            SELECT ID FROM TB_GROUP_INFO where ID in (
+                select id from (
+                                   select t1.id,t1.UPPER_GROUP_ID,t2.*,
+                                          if(find_in_set(UPPER_GROUP_ID, @pids) > 0, @pids := concat(@pids, ',', id), 0) as ischild
+                                   from (
+                                            select id ,UPPER_GROUP_ID from tb_group_info t where 1=1 order by UPPER_GROUP_ID, id
+                                        ) t1,
+                                        (select @pids := #{bs.groupId}) t2
+                               ) t3 where ischild != 0
+        )
+        )
+    </select>
+
+    <select id="selectOnDutyCount" resultType="java.lang.Long">
+        select count(a.ID)
+        from tb_attendance_record_info a
+                 left join tb_user_info b on a.user_id = b.id
+        where a.ON_DUTY_STATUS <![CDATA[ <> ]]> 2
+          and a.TEAM_DATE = curdate()
+          and b.group_id in (
+            SELECT ID FROM TB_GROUP_INFO where ID = #{bs.groupId}
+            UNION
+            SELECT ID FROM TB_GROUP_INFO where ID in (
+                select id from (
+                                   select t1.id,t1.UPPER_GROUP_ID,t2.*,
+                                          if(find_in_set(UPPER_GROUP_ID, @pids) > 0, @pids := concat(@pids, ',', id), 0) as ischild
+                                   from (
+                                            select id ,UPPER_GROUP_ID from tb_group_info t where 1=1 order by UPPER_GROUP_ID, id
+                                        ) t1,
+                                        (select @pids := #{bs.groupId}) t2
+                               ) t3 where ischild != 0
+        )
+        )
+    </select>
+    <select id="selectDisDutyCount" resultType="java.lang.Long">
+        select count(a.ID)
+        from tb_attendance_record_info a
+        left join tb_user_info b on a.user_id = b.id
+        left join tb_team_info c on a.TEAM_ID  = c.ID
+        where a.ON_DUTY_STATUS =  2
+        and a.TEAM_DATE = curdate()
+        and c.START_TIME <![CDATA[ <= ]]> now()
+        and b.group_id in (
+        SELECT ID FROM TB_GROUP_INFO where ID = #{bs.groupId}
+        UNION
+        SELECT ID FROM TB_GROUP_INFO where ID in (
+        select id from (
+        select t1.id,t1.UPPER_GROUP_ID,t2.*,
+        if(find_in_set(UPPER_GROUP_ID, @pids) > 0, @pids := concat(@pids, ',', id), 0) as ischild
+        from (
+        select id ,UPPER_GROUP_ID from tb_group_info t where 1=1 order by UPPER_GROUP_ID, id
+        ) t1,
+        (select @pids := #{bs.groupId}) t2
+        ) t3 where ischild != 0
+        )
+        )
+    </select>
+    <select id="selectOnGuardCustomerCount" resultType="java.lang.Long">
+        select count(DISTINCT CUSTOMER_ID)
+        from vm_duty_statistics_info v
+        where 1=1
+          and (V.TEAM_DATE = curdate() or v.TEAM_DATE = DATE_SUB(curdate(),INTERVAL 1 DAY) )
+          and V.ON_DUTY_TIME <![CDATA[ <= ]]> now()
+          and v.ON_DUTY_TIME is not null
+          and v.OFF_DUTY_TIME is null
+          and v.DUTY_STATUS = 1
+          and V.group_id in (
+            SELECT ID FROM TB_GROUP_INFO where ID = #{bs.groupId}
+            UNION
+            SELECT ID FROM TB_GROUP_INFO where ID in (
+                select id from (
+                                   select t1.id,t1.UPPER_GROUP_ID,t2.*,
+                                          if(find_in_set(UPPER_GROUP_ID, @pids) > 0, @pids := concat(@pids, ',', id), 0) as ischild
+                                   from (
+                                            select id ,UPPER_GROUP_ID from tb_group_info t where 1=1 order by UPPER_GROUP_ID, id
+                                        ) t1,
+                                        (select @pids := #{bs.groupId}) t2
+                               ) t3 where ischild != 0
+        )
+        )
+    </select>
+
+
+    <select id="statisticsByStation" resultType="com.chinaunicom.ams.model.StationInfoModel" resultMap="StationMap">
+        select a.ID ,a.STATION_NAME ,a.LATITUDE ,a.LONGITUDE ,b.CUSTOMER_NAME ,
+        count(case when (c.ON_DUTY_TIME <![CDATA[ <= ]]> now()
+        and c.ON_DUTY_TIME is not null
+        and c.OFF_DUTY_TIME is null
+        and (c.TEAM_DATE = curdate() or c.TEAM_DATE = DATE_SUB(curdate(),INTERVAL 1 DAY))
+        and c.DUTY_STATUS = 1) then c.user_id else null end) as ON_GUARD_COUNT
+        from tb_station_info a
+        left join tb_customer_info b on a.CUSTOMER_ID = b.ID
+        left join vm_duty_statistics_info c on a.ID = c.STATION_ID
+        where 1=1 and c.GROUP_ID in (
+        SELECT ID FROM TB_GROUP_INFO where ID = #{bs.groupId}
+        UNION
+        SELECT ID FROM TB_GROUP_INFO where ID in (
+        select id from (
+        select t1.id,t1.UPPER_GROUP_ID,t2.*,
+        if(find_in_set(UPPER_GROUP_ID, @pids) > 0, @pids := concat(@pids, ',', id), 0) as ischild
+        from (
+        select id ,UPPER_GROUP_ID from tb_group_info t where 1=1 order by UPPER_GROUP_ID, id
+        ) t1,
+        (select @pids := #{bs.groupId}) t2
+        ) t3 where ischild != 0
+        )
+        )
+        group by a.ID ,a.STATION_NAME ,a.LATITUDE ,a.LONGITUDE ,b.CUSTOMER_NAME
+
+    </select>
+
+    <select id="selectRealTimeOnGuardCount" resultType="java.lang.Long">
+        select count(*)
+        from vm_duty_statistics_info v left join tb_user_info u on v.USER_ID = u.ID
+        where 1=1
+        and V.ON_DUTY_TIME <![CDATA[ <= ]]> now()
+        and v.ON_DUTY_TIME is not null
+        and v.OFF_DUTY_TIME is null
+        and (v.TEAM_DATE = curdate() or v.TEAM_DATE = DATE_SUB(curdate(),INTERVAL 1 DAY))
+        and v.DUTY_STATUS = 1
+        and u.group_id in (
+        SELECT ID FROM TB_GROUP_INFO where ID = #{bs.groupId}
+        UNION
+        SELECT ID FROM TB_GROUP_INFO where ID in (
+        select id from (
+        select t1.id,t1.UPPER_GROUP_ID,t2.*,
+        if(find_in_set(UPPER_GROUP_ID, @pids) > 0, @pids := concat(@pids, ',', id), 0) as ischild
+        from (
+        select id ,UPPER_GROUP_ID from tb_group_info t where 1=1 order by UPPER_GROUP_ID, id
+        ) t1,
+        (select @pids := #{bs.groupId}) t2
+        ) t3 where ischild != 0
+        )
+        )
+    </select>
+
+    <select id="selectBigScreenStationDetail" resultType="list" resultMap="BigScreenStationMap">
+        select a.ID as STATION_ID,a.STATION_NAME ,a.LATITUDE ,a.LONGITUDE ,B.ID AS CUSTOMER_ID,b.CUSTOMER_NAME ,B.LATITUDE AS CUSTOMER_LATITUDE,B.LONGITUDE AS CUSTOMER_LONGITUDE,
+        count(case when (c.ON_DUTY_TIME <![CDATA[ <= ]]> now()
+        and c.ON_DUTY_TIME is not null
+        and c.OFF_DUTY_TIME is null
+        and (c.TEAM_DATE = curdate() or c.TEAM_DATE = DATE_SUB(curdate(),INTERVAL 1 DAY))
+        and c.DUTY_STATUS = 1) then c.user_id else null end) as ON_GUARD_COUNT
+        from tb_station_info a
+        left join tb_customer_info b on a.CUSTOMER_ID = b.ID
+        left join vm_duty_statistics_info c on a.ID = c.STATION_ID
+        where 1=1 and b.id is not null and b.GROUP_ID in (
+        SELECT ID FROM TB_GROUP_INFO where ID = #{bs.groupId}
+        UNION
+        SELECT ID FROM TB_GROUP_INFO where ID in (
+        select id from (
+        select t1.id,t1.UPPER_GROUP_ID,t2.*,
+        if(find_in_set(UPPER_GROUP_ID, @pids) > 0, @pids := concat(@pids, ',', id), 0) as ischild
+        from (
+        select id ,UPPER_GROUP_ID from tb_group_info t where 1=1 order by UPPER_GROUP_ID, id
+        ) t1,
+        (select @pids := #{bs.groupId}) t2
+        ) t3 where ischild != 0
+        )
+        )
+        group by a.ID ,a.STATION_NAME ,a.LATITUDE ,a.LONGITUDE,B.ID ,b.CUSTOMER_NAME
+        order by b.id,a.id;
+    </select>
+
+    <select id="selectAttendanceReport"  resultMap="PageMap">
+        SELECT a.HR_NO,a.NAME,concat(#{user.startDate},'至',#{user.endDate}) as REPORT_DATE,
+        (case when b.GROUP_LEVEL='保安小队' then c.GROUP_NAME else a.GROUP_NAME end ) as GROUP_NAME,
+        a.customer_name,a.STATION_NAME ,
+        SUM(a.attendance_min) as HOURS,
+        SUM(a.duty_min) as REAL_HOURS,
+        SUM(a.overtime_min) as OVER_TIME_HOURS
+        FROM vm_duty_statistics_info a
+        left join tb_group_info b on a.GROUP_ID = b.id
+        left join tb_group_info c on B.UPPER_GROUP_ID = c.ID
+        where 1=1 and a.group_id in (
+        SELECT ID FROM TB_GROUP_INFO where ID = #{user.userGroupId}
+        UNION
+        SELECT ID FROM TB_GROUP_INFO where ID in (
+        select id from (
+        select t1.id,t1.UPPER_GROUP_ID,t2.*,
+        if(find_in_set(UPPER_GROUP_ID, @pids) > 0, @pids := concat(@pids, ',', id), 0) as ischild
+        from (
+        select id ,UPPER_GROUP_ID from tb_group_info t where 1=1 order by UPPER_GROUP_ID, id
+        ) t1,
+        (select @pids := #{user.userGroupId}) t2
+        ) t3 where ischild != 0
+        )
+        )
+        <if test="user.groupId != null">
+            and a.GROUP_ID = #{user.groupId}
+        </if>
+        <if test="user.userName != null and user.userName != ''">
+            and a.NAME like concat ('%', #{user.userName} ,'%')
+        </if>
+        <if test="user.hrNo != null and user.hrNo != ''">
+            and a.HR_NO like concat ('%',#{user.hrNo} ,'%')
+        </if>
+        <if test="user.startDate != null and user.startDate != '' and user.endDate != null and user.endDate != ''">
+            AND (A.TEAM_DATE BETWEEN STR_TO_DATE(#{user.startDate},'%Y-%m-%d') AND
+            STR_TO_DATE(#{user.endDate},'%Y-%m-%d') )
+        </if>
+        group by a.HR_NO,a.NAME,a.GROUP_ID,a.GROUP_NAME,a.customer_name,a.STATION_NAME ,A.USER_ID
+    </select>
+
+</mapper>
