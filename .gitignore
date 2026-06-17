@@ -36,3 +36,5 @@ logs/
 mvnw
 mvnw.cmd
 !/src/main/resources/static/
+*.apk
+src/main/resources/templates/Android/
